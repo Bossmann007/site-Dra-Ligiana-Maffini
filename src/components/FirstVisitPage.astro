@@ -30,7 +30,7 @@ const description =
     <p class="eyebrow">01</p>
     <h1 class="heading-display mt-3">{copy.welcome}</h1>
     <p class="prose-site mt-6">{copy.intro}</p>
-    <a href="#guia" class="btn-primary mt-6" data-first-visit-open>{copy.start}</a>
+    <a href={`${localizedPath(locale, 'home')}#primeira-consulta`} class="btn-primary mt-6" data-first-visit-start>{copy.start}</a>
     <p class="mt-4 text-sm text-ink-soft" data-credentials="hero">{locale === 'pt-BR' ? credentialLine : `${site.fullName} · ${site.crm} · ${site.rqe}`} · {site.address.neighborhood}, {site.address.city}</p>
 
     <section class="mt-12">

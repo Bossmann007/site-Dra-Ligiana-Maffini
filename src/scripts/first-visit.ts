@@ -93,3 +93,19 @@ if (dialog) {
   window.addEventListener('hashchange', openFromHash);
   openFromHash();
 }
+
+// First visit: show the welcome banner once per browser. Only a "seen" flag is stored, never answers.
+const banner = document.querySelector<HTMLElement>('[data-first-visit-banner]');
+const seenKey = 'sitelili-first-visit';
+const markSeen = () => {
+  try { localStorage.setItem(seenKey, '1'); } catch { /* storage blocked */ }
+  if (banner) banner.hidden = true;
+};
+dialog?.addEventListener('close', markSeen);
+if (banner) {
+  let seen = true;
+  try { seen = localStorage.getItem(seenKey) === '1'; } catch { /* storage blocked: never show */ }
+  banner.querySelector('[data-first-visit-banner-close]')?.addEventListener('click', markSeen);
+  banner.querySelector('[data-first-visit-banner-start]')?.addEventListener('click', markSeen);
+  if (!seen && !dialog?.open) banner.hidden = false;
+}
