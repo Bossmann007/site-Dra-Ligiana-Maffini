@@ -1,5 +1,5 @@
 ---
-import { site } from '../data/site';
+import { site, credentialLine } from '../data/site';
 import Logo from './Logo.astro';
 import { careNav, localeFromPath, localizedPath, translations } from '../data/i18n';
 const locale = localeFromPath(Astro.url.pathname);
@@ -27,8 +27,8 @@ const emergency: Record<string, string> = {
         {site.fullName} · {locale === 'pt-BR' ? site.specialtyShort : translations[locale].pages.home.title}.
         {locale === 'pt-BR' ? ' Consultório particular no Cristo Rei, Curitiba. Teleconsulta para continuidade na região metropolitana.' : ` ${site.address.neighborhood}, ${site.address.city}.`}
       </p>
-      <p class="mt-4 text-sm text-ink-soft">
-        {site.crm} · {site.rqe}
+      <p class="mt-4 text-sm text-ink-soft" data-credentials="footer">
+        {locale === 'pt-BR' ? credentialLine : `${site.crm} · ${site.rqe}`}
       </p>
       <p class="mt-2 text-sm text-ink-soft">{emergency[locale]}</p>
     </div>

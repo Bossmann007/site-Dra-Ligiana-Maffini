@@ -5,7 +5,7 @@ import Photo from './Photo.astro';
 import MapEmbed from './MapEmbed.astro';
 import FirstVisitDialog from './FirstVisitDialog.astro';
 import { photos } from '../data/photos';
-import { site } from '../data/site';
+import { site, booking } from '../data/site';
 import { localizedPath, translations, type Locale, type PageId } from '../data/i18n';
 import { robotsFor } from '../data/indexing';
 
@@ -34,7 +34,7 @@ const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPort
         <p class="prose-site mt-6 max-w-2xl">{content.lead}</p>
         {page !== 'privacy' && (
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href={site.whatsapp} class="btn-primary" target="_blank" rel="noopener noreferrer">{copy.ui.book}</a>
+            <a href={booking.url} class="btn-primary" target="_blank" rel="noopener noreferrer">{copy.ui.book}</a>
             {page !== 'contact' && <a href={localizedPath(locale, page === 'home' ? 'firstVisit' : 'contact')} class="btn-secondary">{page === 'home' ? copy.nav[5] : copy.nav[4]}</a>}
           </div>
         )}

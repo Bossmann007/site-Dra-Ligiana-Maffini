@@ -3,8 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Photo from '../components/Photo.astro';
 import BrandPattern from '../components/BrandPattern.astro';
 import FormationTimeline from '../components/FormationTimeline.astro';
-import DoctoraliaReview from '../components/DoctoraliaReview.astro';
-import { site, bio, bioNote, formation, languagesNote, serviceAreaNote } from '../data/site';
+import { site, credentialLine, bio, bioNote, formation, languagesNote, serviceAreaNote } from '../data/site';
 import { photos, aboutGallery } from '../data/photos';
 
 const description =
@@ -18,8 +17,8 @@ import CareLinks from '../components/CareLinks.astro';
     <div class="container-site relative py-16 md:py-24">
       <p class="eyebrow" data-hero-eyebrow>Sobre</p>
       <h1 class="heading-display mt-3 max-w-3xl" data-hero-title>Dra. Ligiana Maffini</h1>
-      <p class="mt-3 max-w-2xl text-sm text-ink-soft" data-hero-subtitle>
-        {site.fullName} · {site.crm} · {site.address.neighborhood}, {site.address.city}
+      <p class="mt-3 max-w-2xl text-sm text-ink-soft" data-hero-subtitle data-credentials="hero">
+        {credentialLine} · {site.address.neighborhood}, {site.address.city}
       </p>
     </div>
   </section>
@@ -92,6 +91,5 @@ import CareLinks from '../components/CareLinks.astro';
     </div>
   </section>
 
-  <DoctoraliaReview />
   <CareLinks />
 </BaseLayout>

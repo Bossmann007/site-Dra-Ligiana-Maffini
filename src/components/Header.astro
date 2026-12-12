@@ -1,5 +1,5 @@
 ---
-import { nav, site } from '../data/site';
+import { nav, booking } from '../data/site';
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { careNav, languageNames, localeFromPath, localizedPath, locales, pageFromPath, translations, type PageId } from '../data/i18n';
@@ -84,7 +84,7 @@ const careActive = careLinks.some((item) => isActive(item.href)) || isActive(loc
       <ThemeToggle />
 
       <a
-        href={site.whatsapp}
+        href={booking.url}
         class="btn-primary hidden text-sm md:inline-flex"
         target="_blank"
         rel="noopener noreferrer"
@@ -126,7 +126,7 @@ const careActive = careLinks.some((item) => isActive(item.href)) || isActive(loc
             {care.label}
           </a>
         ))}
-        <a href={site.whatsapp} class="btn-primary mt-2 w-full text-sm" target="_blank" rel="noopener noreferrer">
+        <a href={booking.url} class="btn-primary mt-2 w-full text-sm" target="_blank" rel="noopener noreferrer">
           WhatsApp
         </a>
       </nav>

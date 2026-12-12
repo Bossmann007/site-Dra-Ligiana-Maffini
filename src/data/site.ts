@@ -9,7 +9,6 @@ export const site = {
   url: 'https://www.draligianamaffini.com.br',
   phone: '(41) 99510-4424',
   phoneTel: '+5541995104424',
-  whatsapp: 'https://wa.me/5541995104424',
   email: 'draligianamaffini@gmail.com',
   /** Canal do titular de dados (LGPD) divulgado em /privacidade/. */
   privacyEmail: 'draligiana@draligianamaffini.com',
@@ -62,6 +61,17 @@ export const site = {
   ],
 } as const;
 
+/** D3: every WhatsApp link opens with this fixed text; never a health topic or a visitor choice. */
+const bookingMessage = 'Olá! Vim pelo site e gostaria de agendar uma consulta.';
+export const booking = {
+  kind: 'whatsapp',
+  message: bookingMessage,
+  url: `https://wa.me/5541995104424?text=${encodeURIComponent(bookingMessage)}`,
+} as const;
+
+/** CFM 2.336 art. 4: "Médica" next to name, CRM and RQE. */
+export const credentialLine = `${site.fullName} · Médica · ${site.crm} · ${site.rqe}`;
+
 export const languagesNote =
   'Consultas e teleconsultas em português. Teleconsulta também pode ser conduzida em inglês, italiano ou alemão, conforme disponibilidade e indicação clínica.';
 
@@ -108,14 +118,6 @@ export const formation = [
     context: 'Reconhecimento formal da Sociedade Brasileira de Medicina de Família e Comunidade.',
   },
 ] as const;
-
-export const doctoraliaReview = {
-  source: 'Doctoralia',
-  authorInitials: 'R.M.L.',
-  date: 'abril de 2025',
-  text: 'Eu levei meu filho para avaliação global da saúde, a Dra Ligiana nos ouviu, avaliou a massa magra/massa gorda, se preocupou com os sintomas e nos orientou como proceder. Ele está muito bem hoje.',
-  url: 'https://www.doctoralia.com.br/ligiana-maffini/medico-clinico-geral/curitiba',
-} as const;
 
 export const faq = [
   {

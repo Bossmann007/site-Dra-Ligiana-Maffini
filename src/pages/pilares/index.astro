@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrandPattern from '../../components/BrandPattern.astro';
 import MevPillarsBand from '../../components/MevPillarsBand.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
-import { site } from '../../data/site';
+import { site, booking, credentialLine } from '../../data/site';
 
 const description =
   'Seis pilares da medicina do estilo de vida na consulta de família em Curitiba. Abordagem, não especialidade no CRM.';
@@ -35,7 +35,7 @@ const pilaresFaq = [
       <h1 class="heading-display mt-3 max-w-3xl" data-hero-title>
         Seis pilares da medicina do estilo de vida em Curitiba com a Dra. Ligiana Maffini
       </h1>
-      <p class="mt-3 text-sm text-ink-soft">{site.crm} · {site.rqe}</p>
+      <p class="mt-3 text-sm text-ink-soft" data-credentials="hero">{credentialLine}</p>
       <p class="prose-site mt-4 max-w-2xl" data-hero-subtitle>
         Alimentação, movimento, sono, gerenciamento do estresse, conexões sociais e redução de tóxicos —
         integrados à consulta de família no Cristo Rei, como abordagem (não especialidade CRM).
@@ -66,7 +66,7 @@ const pilaresFaq = [
       <p class="prose-site">
         Conteúdo educativo — não substitui consulta. {site.crm} · {site.rqe}
       </p>
-      <a href={site.whatsapp} class="btn-primary mt-6" target="_blank" rel="noopener noreferrer" data-magnetic>
+      <a href={booking.url} class="btn-primary mt-6" target="_blank" rel="noopener noreferrer" data-magnetic>
         Agendar pelo WhatsApp
       </a>
       <p class="mt-6 prose-site">

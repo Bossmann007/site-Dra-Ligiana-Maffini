@@ -22,6 +22,8 @@ interface Props {
   includeMedicalWebPage?: boolean;
   aboutTopic?: string;
   robots?: string;
+  /** false on the 404: no canonical and no og:url. */
+  canonical?: boolean;
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   includeMedicalWebPage = false,
   aboutTopic,
   robots = 'index, follow',
+  canonical: withCanonical = true,
 } = Astro.props;
 const seoFaq = faqItems;
 const pagePath = withTrailingSlash(path);
@@ -56,7 +59,7 @@ const ogImageAlt = `${site.doctor} — ${locale === 'pt-BR' ? site.specialtyShor
     <link rel="preload" as="image" href="/brand/marble-bg.avif" type="image/avif" fetchpriority="high" />
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
-    <link rel="canonical" href={canonical} />
+    {withCanonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={ogLocales[locale]} />
     {pageId && alternates.map((lang) => (
@@ -66,7 +69,7 @@ const ogImageAlt = `${site.doctor} — ${locale === 'pt-BR' ? site.specialtyShor
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {withCanonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
