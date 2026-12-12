@@ -539,6 +539,78 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
   }
 }
 
+// PR 1b-i: entity in the schema. Parses each page's JSON-LD graph from the dist.
+const ABOUT_PAGES = ['sobre', 'en/about', 'de/ueber-uns', 'it/chi-siamo', 'fr/a-propos', 'es/acerca-de'].map((p) => `${p}/index.html`);
+const MENOPAUSE_PAGES = ['menopausa', 'en/menopause', 'de/wechseljahre', 'it/menopausa', 'fr/menopause', 'es/menopausia'].map((p) => `${p}/index.html`);
+const SITE_ORIGIN = 'https://www.draligianamaffini.com.br';
+const typesOf = (node) => [node['@type']].flat();
+let areaPages = 0;
+let conditionPages = 0;
+let profilePages = 0;
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const relative = file.slice(root.length);
+  const nodes = [];
+  for (const [, raw] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try { nodes.push(...jsonLdNodes(JSON.parse(raw))); } catch { /* reported by the PR 1a parse */ }
+  }
+  const ofType = (type) => nodes.filter((node) => typesOf(node).includes(type));
+  for (const type of ['Physician', 'Person', 'MedicalBusiness', 'WebSite', 'BreadcrumbList']) {
+    if (!ofType(type).length) fail(`JSON-LD missing ${type}: ${relative}`);
+  }
+  const defined = new Set(nodes.filter((node) => node['@id'] && node['@type']).map((node) => node['@id']));
+  for (const node of nodes) {
+    const keys = Object.keys(node);
+    if (keys.length === 1 && keys[0] === '@id' && !defined.has(node['@id'])) fail(`JSON-LD @id does not resolve in the page graph: ${node['@id']} ${relative}`);
+    if ([node.sameAs ?? []].flat().some((url) => /doctoralia/i.test(String(url)))) fail(`Doctoralia must stay out of sameAs: ${relative}`);
+  }
+  if (ofType('Thing').length) fail(`JSON-LD Thing left, use MedicalCondition or MedicalEntity: ${relative}`);
+  const person = ofType('Person')[0];
+  for (const key of ['alumniOf', 'award', 'isAcceptingNewPatients']) {
+    if (person && key in person) fail(`Person must not carry ${key} without data from the Dra.: ${relative}`);
+  }
+  const credentials = [person?.hasCredential ?? []].flat();
+  for (const need of ['CRM/PR 17731', 'RQE 37637']) {
+    if (!credentials.some((c) => c.name === need && c.recognizedBy?.name)) fail(`Person credential "${need}" with recognizedBy missing: ${relative}`);
+  }
+  const profile = ofType('ProfilePage');
+  const isProfile = profile.length === 1 && profile[0].mainEntity?.['@id'] === person?.['@id'];
+  if (isProfile) profilePages++;
+  if (ABOUT_PAGES.includes(relative) !== isProfile) fail(`ProfilePage (mainEntity Person) must be on the about pages only: ${relative}`);
+  const webpage = ofType('MedicalWebPage')[0];
+  if (!webpage) continue;
+  areaPages++;
+  const items = ofType('BreadcrumbList')[0]?.itemListElement ?? [];
+  const crumbs = items.map((item) => item.name);
+  if (crumbs.length !== 3) fail(`area page BreadcrumbList must have 3 items, found ${crumbs.length}: ${relative}`);
+  const clean = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<template\b[\s\S]*?<\/template>/g, '');
+  const crumbNav = clean.match(/<nav\b[^>]*data-breadcrumb[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const visibleCrumbs = [...crumbNav.matchAll(/<(a|span)\b([^>]*data-crumb[^>]*)>([\s\S]*?)<\/\1>/g)];
+  const visible = visibleCrumbs.map((m) => textOf(m[3]).trim());
+  if (JSON.stringify(visible) !== JSON.stringify(crumbs)) fail(`visible breadcrumb ${JSON.stringify(visible)} must match BreadcrumbList: ${relative}`);
+  visibleCrumbs.forEach((m, i) => {
+    const href = decode(attr(` ${m[2]}`, 'href') ?? `/${relative.replace(/index\.html$/, '')}`);
+    const shown = new URL(href, SITE_ORIGIN);
+    const schema = new URL(String(items[i]?.item ?? ''), 'invalid:/');
+    if (shown.origin !== SITE_ORIGIN || schema.origin !== SITE_ORIGIN || shown.href !== schema.href) {
+      fail(`breadcrumb ${i + 1} href ${shown.href} must equal same-origin BreadcrumbList item ${items[i]?.item}: ${relative}`);
+    }
+  });
+  const main = html.slice(html.indexOf('<main'));
+  const hero = textOf(main.slice(0, main.indexOf('</section>')).replace(/<nav\b[^>]*data-breadcrumb[^>]*>[\s\S]*?<\/nav>/, '')).toLocaleLowerCase();
+  const topics = [webpage.about].flat().filter((node) => node && node['@type']);
+  const want = MENOPAUSE_PAGES.includes(relative) ? 'MedicalCondition' : 'MedicalEntity';
+  if (topics.length !== 1 || typesOf(topics[0]).join() !== want) fail(`area page about must be one ${want} (MedicalCondition only on real conditions): ${relative}`);
+  if (topics.length && !hero.includes(String(topics[0].name).toLocaleLowerCase())) fail(`area page about name "${topics[0]?.name}" must appear in the H1 or lead area: ${relative}`);
+  if (typesOf(topics[0] ?? {}).includes('MedicalCondition')) conditionPages++;
+  if (want === 'MedicalCondition' && String(topics[0]?.name ?? '').trim().split(/\s+/).length > 2) {
+    fail(`MedicalCondition name "${topics[0]?.name}" must be the condition (2 words or fewer), not a service title: ${relative}`);
+  }
+}
+if (conditionPages !== MENOPAUSE_PAGES.length) fail(`expected ${MENOPAUSE_PAGES.length} MedicalCondition pages (Menopausa), found ${conditionPages}`);
+if (areaPages !== 42) fail(`expected 42 area pages (7 areas x 6 locales) with MedicalWebPage, found ${areaPages}`);
+if (profilePages !== ABOUT_PAGES.length) fail(`expected ${ABOUT_PAGES.length} ProfilePage pages, found ${profilePages}`);
+
 // PR 2a: Abordagem and Primeira consulta left the header menu; the footer must link both on every page of a locale.
 const localeLinks = {
   '': ['/abordagem/', '/primeira-consulta/'], en: ['/en/approach/', '/en/first-visit/'], de: ['/de/ansatz/', '/de/erster-termin/'],
