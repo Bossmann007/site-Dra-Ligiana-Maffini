@@ -562,6 +562,9 @@ const fontFiles = (existsSync(fontDir) ? readdirSync(fontDir) : []).filter((n) =
 const fontBytes = sizeOf(fontDir, '.woff2');
 if (fontFiles.length > 3) fail(`budget: ${fontFiles.length} font files > 3`);
 if (fontBytes > 60000) fail(`budget: fonts total ${fontBytes} B > 60000 B`);
+// Home, about and approach carry a priority photo in each of the 6 locales; fewer means a hero lost it.
+const EXPECTED_PRIORITY_PAGES = 18;
+const avifPriorityPages = new Set();
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const relative = file.slice(root.length);
@@ -578,6 +581,13 @@ for (const file of pages) {
   if (!mobile) { fail(`budget: priority image without a 768w AVIF source: ${relative}`); continue; }
   const lcpBytes = existsSync(join(root, mobile)) ? statSync(join(root, mobile)).size : Infinity;
   if (lcpBytes > 40000) fail(`budget: priority AVIF 768w ${lcpBytes} B > 40000 B: ${relative} (${mobile})`);
+  avifPriorityPages.add(relative);
+}
+for (const relative of ['index.html', 'sobre/index.html']) {
+  if (!avifPriorityPages.has(relative)) fail(`budget: ${relative} needs exactly 1 priority image with a 768w AVIF source`);
+}
+if (avifPriorityPages.size !== EXPECTED_PRIORITY_PAGES) {
+  fail(`budget: ${avifPriorityPages.size} pages with an AVIF priority image, expected ${EXPECTED_PRIORITY_PAGES}`);
 }
 
 // CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
