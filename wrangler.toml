@@ -6,6 +6,9 @@ name = "sitelili"
 compatibility_date = "2026-09-17"
 main = "worker/trailing-slash.ts"
 
+[observability]
+enabled = true
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
