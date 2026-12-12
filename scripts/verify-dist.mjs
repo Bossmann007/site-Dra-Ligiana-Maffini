@@ -526,6 +526,19 @@ for (const file of pages) {
 }
 for (const w of warnings) console.warn('verify-dist WARN (budget):', w);
 
+// CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  for (const [, attrs] of html.matchAll(/<script\b([^>]*)>/gi)) {
+    if (/(?:^|\s)src\s*=/i.test(attrs)) continue;
+    const type = attrs.match(/(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const value = (type?.[1] ?? type?.[2] ?? type?.[3] ?? '').trim().toLowerCase();
+    if (value !== 'application/ld+json') {
+      fail(`inline executable <script${attrs}> blocked by CSP: ${file.slice(root.length)}`);
+    }
+  }
+}
+
 if (failures.length) {
   console.error('verify-dist FAILED:');
   for (const f of failures) console.error(' -', f);
