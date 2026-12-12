@@ -445,8 +445,7 @@ for (const file of pages) {
 }
 
 // PR 1a: facts and risk. All parse the built HTML, not the source.
-const BOOKING_TEXT = 'Olá! Vim pelo site e gostaria de agendar uma consulta.';
-const BOOKING_URL = `https://wa.me/5541995104424?text=${encodeURIComponent(BOOKING_TEXT)}`;
+const BOOKING_URL = `https://wa.me/5541995104424?text=${encodeURIComponent('Olá! Vim pelo site e gostaria de agendar uma consulta.')}`;
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const textOf = (s) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 function* jsonLdNodes(value) {
@@ -469,15 +468,16 @@ for (const file of pages) {
       }
     }
   }
-  for (const [, href] of html.matchAll(/href="([^"]*wa\.me[^"]*)"/g)) {
-    const url = new URL(decode(href));
-    const params = [...url.searchParams];
-    if (params.length !== 1 || params[0][0] !== 'text' || params[0][1] !== BOOKING_TEXT) {
-      fail(`wa.me link must carry exactly the D3 text: ${relative} ${href}`);
-    }
+  if (/item(prop|type)=["'][^"']*\b(review|aggregateRating)\b/i.test(html)) {
+    fail(`microdata must not carry AggregateRating or Review (D6): ${relative}`);
   }
-  for (const marker of ['Depoimento verificado', 'doctoralia-title', '<blockquote']) {
+  for (const marker of ['R.M.L.', 'massa magra', 'Depoimento']) {
     if (html.includes(marker)) fail(`testimonial rendered (D5), found "${marker}": ${relative}`);
+  }
+  for (const [, body] of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
+    if (body.includes('?text=') || body.includes('encodeURIComponent')) {
+      fail(`inline script must not build WhatsApp text at runtime (D3): ${relative}`);
+    }
   }
   if (/<html lang="pt-BR"/.test(html)) {
     const main = html.slice(html.indexOf('<main'));
@@ -492,13 +492,19 @@ for (const file of pages) {
     }
   }
 }
+// D3: every wa.me occurrence (attribute, text or JSON-LD, any quoting) is exactly booking.url.
+for (const file of [...pages, join(root, 'llms.txt')].filter((f) => existsSync(f))) {
+  for (const [found] of decode(readFileSync(file, 'utf8')).matchAll(/[^\s"'<>`=(]*wa\.me[^\s"'<>`\\]*/g)) {
+    if (found !== BOOKING_URL) fail(`wa.me must be exactly the D3 URL: ${file.slice(root.length)} ${found}`);
+  }
+}
 const notFound = existsSync(join(root, '404.html')) ? readFileSync(join(root, '404.html'), 'utf8') : '';
 if (/rel="canonical"|property="og:url"/.test(notFound)) fail('404 must not have canonical or og:url');
 for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
-  if (!name.startsWith('BaseLayout') || !name.endsWith('.js')) continue;
+  if (!name.endsWith('.js')) continue;
   const script = readFileSync(join(astroDir, name), 'utf8');
   if (script.includes('?text=') || script.includes('encodeURIComponent')) {
-    fail(`layout script must not build WhatsApp text at runtime (D3): _astro/${name}`);
+    fail(`script must not build WhatsApp text at runtime (D3): _astro/${name}`);
   }
 }
 
@@ -548,6 +554,19 @@ for (const file of pages) {
   if (priority > 1) warnings.push(`${priority} priority images > 1: ${relative}`);
 }
 for (const w of warnings) console.warn('verify-dist WARN (budget):', w);
+
+// CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  for (const [, attrs] of html.matchAll(/<script\b([^>]*)>/gi)) {
+    if (/(?:^|\s)src\s*=/i.test(attrs)) continue;
+    const type = attrs.match(/(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const value = (type?.[1] ?? type?.[2] ?? type?.[3] ?? '').trim().toLowerCase();
+    if (value !== 'application/ld+json') {
+      fail(`inline executable <script${attrs}> blocked by CSP: ${file.slice(root.length)}`);
+    }
+  }
+}
 
 if (failures.length) {
   console.error('verify-dist FAILED:');
