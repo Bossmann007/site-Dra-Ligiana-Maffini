@@ -22,7 +22,9 @@ const copy = translations[locale];
 const content = copy.pages[page];
 const isCarePage = ['family', 'lifestyle', 'prevention', 'women', 'menopause', 'weight', 'longevity'].includes(page);
 // Schema about name: the shortest existing label for this area that the H1 shows. Only lifestyle has a label besides the title.
-const aboutName = [content.title, page === 'lifestyle' ? onboardingCopy[locale].lifestyle : content.title]
+// Menopause is a MedicalCondition: name it with the condition word already in each H1, first letter capitalized.
+const menopauseCondition: Record<typeof locale, string> = { en: 'Menopause', de: 'Wechseljahre', it: 'Menopausa', fr: 'Ménopause', es: 'Menopausia' };
+const aboutName = page === 'menopause' ? menopauseCondition[locale] : [content.title, page === 'lifestyle' ? onboardingCopy[locale].lifestyle : content.title]
   .filter((label) => content.title.toLocaleLowerCase().includes(label.toLocaleLowerCase()))
   .reduce((a, b) => (b.length < a.length ? b : a));
 const showCare = page === 'home' || page === 'specialties' || page === 'approach';

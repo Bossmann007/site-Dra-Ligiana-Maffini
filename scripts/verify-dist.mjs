@@ -603,6 +603,9 @@ for (const file of pages) {
   if (topics.length !== 1 || typesOf(topics[0]).join() !== want) fail(`area page about must be one ${want} (MedicalCondition only on real conditions): ${relative}`);
   if (topics.length && !hero.includes(String(topics[0].name).toLocaleLowerCase())) fail(`area page about name "${topics[0]?.name}" must appear in the H1 or lead area: ${relative}`);
   if (typesOf(topics[0] ?? {}).includes('MedicalCondition')) conditionPages++;
+  if (want === 'MedicalCondition' && String(topics[0]?.name ?? '').trim().split(/\s+/).length > 2) {
+    fail(`MedicalCondition name "${topics[0]?.name}" must be the condition (2 words or fewer), not a service title: ${relative}`);
+  }
 }
 if (conditionPages !== MENOPAUSE_PAGES.length) fail(`expected ${MENOPAUSE_PAGES.length} MedicalCondition pages (Menopausa), found ${conditionPages}`);
 if (areaPages !== 42) fail(`expected 42 area pages (7 areas x 6 locales) with MedicalWebPage, found ${areaPages}`);
