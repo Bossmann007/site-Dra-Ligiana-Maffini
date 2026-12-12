@@ -167,7 +167,7 @@ export const faq = [
   {
     question: 'Como agendar?',
     answer:
-      'Pelo WhatsApp (41) 99510-4424 — https://wa.me/5541995104424 — ou e-mail draligianamaffini@gmail.com.',
+      `Pelo WhatsApp (41) 99510-4424 — ${booking.url} — ou e-mail draligianamaffini@gmail.com.`,
   },
 ] as const;
 
