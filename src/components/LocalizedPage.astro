@@ -4,6 +4,7 @@ import BrandPattern from './BrandPattern.astro';
 import Photo from './Photo.astro';
 import MapEmbed from './MapEmbed.astro';
 import FirstVisitDialog from './FirstVisitDialog.astro';
+import BookingSteps from './BookingSteps.astro';
 import { photos } from '../data/photos';
 import { site, booking } from '../data/site';
 import { localizedPath, translations, type Locale, type PageId } from '../data/i18n';
@@ -68,6 +69,7 @@ const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPort
           <p class="prose-site mt-3">{copy.ui.consultationLanguages}</p>
         </div>
       )}
+      {page === 'home' && <BookingSteps locale={locale} />}
     </div>
   </section>
 
@@ -101,5 +103,5 @@ const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPort
       <a href={localizedPath(locale, 'specialties')} class="mt-5 inline-block font-medium text-gold-deep hover:underline">← {copy.ui.care}</a>
     </section>
   )}
-  {page === 'home' && <FirstVisitDialog locale={locale} autoOpen />}
+  {page === 'home' && <FirstVisitDialog locale={locale} />}
 </BaseLayout>

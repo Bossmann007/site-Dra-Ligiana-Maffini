@@ -92,23 +92,4 @@ if (dialog) {
   };
   window.addEventListener('hashchange', openFromHash);
   openFromHash();
-
-  // First visit only: wait for the page to settle, skip crawlers/automation, remember the guide was shown.
-  const seenKey = 'first-visit-seen';
-  const seen = () => { try { return localStorage.getItem(seenKey) === '1'; } catch { return true; } };
-  const markSeen = () => { try { localStorage.setItem(seenKey, '1'); } catch { /* private mode */ } };
-  dialog.addEventListener('close', markSeen);
-  const isBot = navigator.webdriver || /bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent);
-  if (dialog.hasAttribute('data-auto-open') && !dialog.open && !isBot && !seen()) {
-    window.setTimeout(() => {
-      if (document.querySelector('dialog[open]')) return;
-      markSeen();
-      // Browser language differs from the page: open on the language step, preselected. Otherwise skip it.
-      const browserLang = navigator.language.slice(0, 2).toLowerCase();
-      const suggested = language?.querySelector<HTMLOptionElement>(`option[data-lang^="${browserLang}"]`);
-      const differs = suggested && suggested.dataset.lang !== dialog.dataset.locale;
-      openDialog(differs ? 0 : 1);
-      if (differs) language!.value = suggested.value;
-    }, 1500);
-  }
 }

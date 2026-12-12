@@ -1,5 +1,5 @@
 ---
-import { site, credentialLine } from '../data/site';
+import { site, credentialLine, nav } from '../data/site';
 import Logo from './Logo.astro';
 import { careNav, localeFromPath, localizedPath, translations } from '../data/i18n';
 const locale = localeFromPath(Astro.url.pathname);
@@ -75,6 +75,8 @@ const emergency: Record<string, string> = {
     <div class="container-site flex flex-col gap-2 py-6 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between" data-footer-reveal>
       <p>© {new Date().getFullYear()} {site.shortName}. {ui?.rights ?? 'Todos os direitos reservados.'}</p>
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <a href={localizedPath(locale, 'approach')} class="hover:text-gold-deep">{locale === 'pt-BR' ? nav[3].label : translations[locale].nav[3]}</a>
+        <span aria-hidden="true">·</span>
         <a href={localizedPath(locale, 'firstVisit')} class="hover:text-gold-deep">{locale === 'pt-BR' ? 'Primeira consulta' : translations[locale].nav[5]}</a>
         <span aria-hidden="true">·</span>
         <a href={localizedPath(locale, 'privacy')} class="hover:text-gold-deep">{ui?.privacy ?? 'Privacidade'} (LGPD)</a>
