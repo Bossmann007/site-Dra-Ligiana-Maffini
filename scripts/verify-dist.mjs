@@ -538,6 +538,19 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
   }
 }
 
+// PR 2a: Abordagem and Primeira consulta left the header menu; the footer must link both on every page of a locale.
+const localeLinks = {
+  '': ['/abordagem/', '/primeira-consulta/'], en: ['/en/approach/', '/en/first-visit/'], de: ['/de/ansatz/', '/de/erster-termin/'],
+  it: ['/it/approccio/', '/it/prima-visita/'], fr: ['/fr/approche/', '/fr/premiere-consultation/'], es: ['/es/enfoque/', '/es/primera-consulta/'],
+};
+for (const file of pages) {
+  const relative = file.slice(root.length);
+  const footer = readFileSync(file, 'utf8').match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+  for (const href of localeLinks[relative.match(/^(en|de|it|fr|es)\//)?.[1] ?? '']) {
+    if (!footer.includes(`href="${href}"`)) fail(`footer must link ${href} (orphan risk): ${relative}`);
+  }
+}
+
 // Turbo budget: WARN only until the Lighthouse baseline (spec PR 2b makes it fail).
 const warnings = [];
 const sizeOf = (dir, ext) => (existsSync(dir) ? readdirSync(dir) : [])
