@@ -532,6 +532,39 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
   }
 }
 
+// PR D10: cookieless analytics. Parses dist/_headers and the built privacy pages.
+const CSP_INSIGHTS = { 'script-src': 'https://static.cloudflareinsights.com', 'connect-src': 'https://cloudflareinsights.com' };
+const headersText = existsSync(headersFile) ? readFileSync(headersFile, 'utf8') : '';
+const cspLines = headersText.split('\n').filter((line) => /^\s*Content-Security-Policy:/.test(line));
+if (cspLines.length !== 1) fail(`_headers must carry exactly one CSP, found ${cspLines.length}`);
+let cspAllowsInsights = false;
+for (const directive of (cspLines[0] ?? '').replace(/^\s*Content-Security-Policy:/, '').split(';')) {
+  const [name, ...sources] = directive.trim().split(/\s+/);
+  if (name === 'script-src' && sources.includes("'unsafe-inline'")) fail("CSP script-src must not allow 'unsafe-inline'");
+  for (const source of sources.filter((s) => s.includes('cloudflareinsights'))) {
+    if (!Object.hasOwn(CSP_INSIGHTS, name) || CSP_INSIGHTS[name] !== source) fail(`CSP allows cloudflareinsights outside its exact script-src/connect-src host: ${name} ${source}`);
+    else cspAllowsInsights = true;
+  }
+}
+if (headersText.replace(cspLines[0] ?? '', '').includes('cloudflareinsights')) fail('cloudflareinsights in _headers outside the CSP');
+const PRIVACY_PAGES = ['privacidade', 'en/privacy', 'de/datenschutz', 'it/privacy', 'fr/confidentialite', 'es/privacidad'];
+const NO_ANALYTICS = ['nem usa analytics', 'or analytics are used', 'oder Analysewerkzeuge', 'o analytics di terzi', 'ni outil d’analyse',
+  'ni herramientas de análisis', 'sem analytics', 'no analytics', 'keine Analyse', 'senza analytics', 'sans analytics', 'sin analytics'];
+const privacyTexts = PRIVACY_PAGES.map((path) => {
+  const file = join(root, path, 'index.html');
+  if (!existsSync(file)) { fail(`privacy page missing: ${path}/`); return ''; }
+  const text = textOf(readFileSync(file, 'utf8'));
+  for (const phrase of NO_ANALYTICS) if (text.includes(phrase)) fail(`privacy page still says there is no analytics ("${phrase}"): ${path}/`);
+  return text;
+});
+const policyNamesAnalytics = privacyTexts.every((text) => text.includes('Cloudflare Web Analytics'));
+if (cspAllowsInsights && !policyNamesAnalytics) fail('CSP allows Cloudflare Web Analytics but a privacy page does not name it');
+for (const file of pages) {
+  if (/cloudflareinsights|beacon\.min\.js|data-cf-beacon/.test(readFileSync(file, 'utf8')) && !policyNamesAnalytics) {
+    fail(`analytics beacon without every privacy page naming Cloudflare Web Analytics: ${file.slice(root.length)}`);
+  }
+}
+
 // Turbo budget: WARN only until the Lighthouse baseline (spec PR 2b makes it fail).
 const warnings = [];
 const sizeOf = (dir, ext) => (existsSync(dir) ? readdirSync(dir) : [])
