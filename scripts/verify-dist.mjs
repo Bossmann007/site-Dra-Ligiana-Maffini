@@ -195,22 +195,6 @@ if (existsSync(especialidades)) {
   fail('dist/especialidades/index.html missing');
 }
 
-const llms = join(root, 'llms.txt');
-if (existsSync(llms)) {
-  const text = readFileSync(llms, 'utf8');
-  if (!text.includes('médica do estilo de vida')) fail('llms.txt missing MEV search intent line');
-  for (const phrase of [
-    'médica de família Curitiba',
-    'prevenção em Curitiba',
-    'saúde da mulher 40+ Curitiba',
-    'menopausa em Curitiba',
-    'emagrecimento clínico Curitiba',
-    'longevidade em Curitiba',
-  ]) {
-    if (!text.includes(phrase)) fail(`llms.txt missing search intent: ${phrase}`);
-  }
-}
-
 const pages = existsSync(root) ? walkHtml(root) : [];
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -610,6 +594,31 @@ for (const file of pages) {
 if (conditionPages !== MENOPAUSE_PAGES.length) fail(`expected ${MENOPAUSE_PAGES.length} MedicalCondition pages (Menopausa), found ${conditionPages}`);
 if (areaPages !== 42) fail(`expected 42 area pages (7 areas x 6 locales) with MedicalWebPage, found ${areaPages}`);
 if (profilePages !== ABOUT_PAGES.length) fail(`expected ${ABOUT_PAGES.length} ProfilePage pages, found ${profilePages}`);
+// PR 1b-ii: indexing (D4, D9). Parses dist/llms.txt, the sitemap XML and the built meta descriptions.
+for (const name of existsSync(root) ? readdirSync(root) : []) {
+  if (!name.startsWith('sitemap-') || name === 'sitemap-index.xml' || !name.endsWith('.xml')) continue;
+  for (const [entry] of readFileSync(join(root, name), 'utf8').matchAll(/<url>[\s\S]*?<\/url>/g)) {
+    const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    if (!lastmod || Number.isNaN(Date.parse(lastmod))) fail(`sitemap URL without lastmod (D9): ${entry.match(/<loc>([^<]+)/)?.[1]}`);
+  }
+}
+const llmsText = existsSync(join(root, 'llms.txt')) ? readFileSync(join(root, 'llms.txt'), 'utf8') : '';
+for (const need of [
+  'Clínica Dra. Ligiana Maffini', 'Ligiana Maffini Romanus', 'CRM/PR 17731', 'RQE 37637', '(41) 99510-4424',
+  'Rua Zeila Moura dos Santos, 101, sala 503, Cristo Rei, Curitiba - PR, 80050-605', BOOKING_URL,
+  'Medicina do Estilo de Vida (abordagem)', 'não segunda especialidade no CRM', 'não ginecologia como especialidade CRM',
+  ...['/', '/sobre/', '/especialidades/', '/abordagem/', '/contato/', '/primeira-consulta/'].map((p) => `${origin}${p}`),
+  ...expectedSitemap.filter((url) => !/\/(en|de|it)\//.test(url)),
+]) {
+  if (!llmsText.includes(need)) fail(`llms.txt missing: ${need}`);
+}
+if (llmsText.includes('Termos relacionados')) fail('llms.txt must not carry "Termos relacionados"');
+for (const slug of ['', 'menopausa', 'abordagem', 'pilares']) {
+  const html = existsSync(join(root, slug, 'index.html')) ? readFileSync(join(root, slug, 'index.html'), 'utf8') : '';
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+  const length = [...description].length;
+  if (!length || length >= 120) fail(`meta description must be under 120 characters (${length}): /${slug}${slug ? '/' : ''}`);
+}
 
 // PR 2a: Abordagem and Primeira consulta left the header menu; the footer must link both on every page of a locale.
 const localeLinks = {
