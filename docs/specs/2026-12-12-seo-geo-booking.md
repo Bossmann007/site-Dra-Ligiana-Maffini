@@ -44,7 +44,7 @@ Fontes: Research Desk; Security Reviewer (msg 9a815042); Product Design Lead (ms
 
 ## PR 1b-i: entidade no schema (M)
 - `SeoJsonLd.astro`: o nó `Physician` atual já tem `knowsLanguage`. Mudança: acrescentar `Person` da médica (`jobTitle`, `hasCredential` CRM e RQE com `recognizedBy`) ligado ao `Physician`/consultório; `alumniOf` e `isAcceptingNewPatients` só com dado da Dra.
-- `/sobre/` como `ProfilePage` com `mainEntity` = Person. `Thing` → `MedicalCondition`.
+- `/sobre/` como `ProfilePage` com `mainEntity` = Person. `Thing` vira `MedicalCondition` só nas condições reais (Menopausa) e `MedicalEntity` nas demais áreas.
 - `sameAs` sem Doctoralia até o perfil ser corrigido (`site.ts:61`); link do rodapé fica.
 - Breadcrumb de 3 níveis nas 7 áreas (schema + visível).
 - Asserts: JSON-LD parseado do dist com tipos esperados por página, Person com CRM e RQE, nenhum Doctoralia em `sameAs`.
