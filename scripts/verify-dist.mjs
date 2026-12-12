@@ -195,22 +195,6 @@ if (existsSync(especialidades)) {
   fail('dist/especialidades/index.html missing');
 }
 
-const llms = join(root, 'llms.txt');
-if (existsSync(llms)) {
-  const text = readFileSync(llms, 'utf8');
-  if (!text.includes('médica do estilo de vida')) fail('llms.txt missing MEV search intent line');
-  for (const phrase of [
-    'médica de família Curitiba',
-    'prevenção em Curitiba',
-    'saúde da mulher 40+ Curitiba',
-    'menopausa em Curitiba',
-    'emagrecimento clínico Curitiba',
-    'longevidade em Curitiba',
-  ]) {
-    if (!text.includes(phrase)) fail(`llms.txt missing search intent: ${phrase}`);
-  }
-}
-
 const pages = existsSync(root) ? walkHtml(root) : [];
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -539,6 +523,103 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
   }
 }
 
+// PR 1b-i: entity in the schema. Parses each page's JSON-LD graph from the dist.
+const ABOUT_PAGES = ['sobre', 'en/about', 'de/ueber-uns', 'it/chi-siamo', 'fr/a-propos', 'es/acerca-de'].map((p) => `${p}/index.html`);
+const MENOPAUSE_PAGES = ['menopausa', 'en/menopause', 'de/wechseljahre', 'it/menopausa', 'fr/menopause', 'es/menopausia'].map((p) => `${p}/index.html`);
+const SITE_ORIGIN = 'https://www.draligianamaffini.com.br';
+const typesOf = (node) => [node['@type']].flat();
+let areaPages = 0;
+let conditionPages = 0;
+let profilePages = 0;
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const relative = file.slice(root.length);
+  const nodes = [];
+  for (const [, raw] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try { nodes.push(...jsonLdNodes(JSON.parse(raw))); } catch { /* reported by the PR 1a parse */ }
+  }
+  const ofType = (type) => nodes.filter((node) => typesOf(node).includes(type));
+  for (const type of ['Physician', 'Person', 'MedicalBusiness', 'WebSite', 'BreadcrumbList']) {
+    if (!ofType(type).length) fail(`JSON-LD missing ${type}: ${relative}`);
+  }
+  const defined = new Set(nodes.filter((node) => node['@id'] && node['@type']).map((node) => node['@id']));
+  for (const node of nodes) {
+    const keys = Object.keys(node);
+    if (keys.length === 1 && keys[0] === '@id' && !defined.has(node['@id'])) fail(`JSON-LD @id does not resolve in the page graph: ${node['@id']} ${relative}`);
+    if ([node.sameAs ?? []].flat().some((url) => /doctoralia/i.test(String(url)))) fail(`Doctoralia must stay out of sameAs: ${relative}`);
+  }
+  if (ofType('Thing').length) fail(`JSON-LD Thing left, use MedicalCondition or MedicalEntity: ${relative}`);
+  const person = ofType('Person')[0];
+  for (const key of ['alumniOf', 'award', 'isAcceptingNewPatients']) {
+    if (person && key in person) fail(`Person must not carry ${key} without data from the Dra.: ${relative}`);
+  }
+  const credentials = [person?.hasCredential ?? []].flat();
+  for (const need of ['CRM/PR 17731', 'RQE 37637']) {
+    if (!credentials.some((c) => c.name === need && c.recognizedBy?.name)) fail(`Person credential "${need}" with recognizedBy missing: ${relative}`);
+  }
+  const profile = ofType('ProfilePage');
+  const isProfile = profile.length === 1 && profile[0].mainEntity?.['@id'] === person?.['@id'];
+  if (isProfile) profilePages++;
+  if (ABOUT_PAGES.includes(relative) !== isProfile) fail(`ProfilePage (mainEntity Person) must be on the about pages only: ${relative}`);
+  const webpage = ofType('MedicalWebPage')[0];
+  if (!webpage) continue;
+  areaPages++;
+  const items = ofType('BreadcrumbList')[0]?.itemListElement ?? [];
+  const crumbs = items.map((item) => item.name);
+  if (crumbs.length !== 3) fail(`area page BreadcrumbList must have 3 items, found ${crumbs.length}: ${relative}`);
+  const clean = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<template\b[\s\S]*?<\/template>/g, '');
+  const crumbNav = clean.match(/<nav\b[^>]*data-breadcrumb[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const visibleCrumbs = [...crumbNav.matchAll(/<(a|span)\b([^>]*data-crumb[^>]*)>([\s\S]*?)<\/\1>/g)];
+  const visible = visibleCrumbs.map((m) => textOf(m[3]).trim());
+  if (JSON.stringify(visible) !== JSON.stringify(crumbs)) fail(`visible breadcrumb ${JSON.stringify(visible)} must match BreadcrumbList: ${relative}`);
+  visibleCrumbs.forEach((m, i) => {
+    const href = decode(attr(` ${m[2]}`, 'href') ?? `/${relative.replace(/index\.html$/, '')}`);
+    const shown = new URL(href, SITE_ORIGIN);
+    const schema = new URL(String(items[i]?.item ?? ''), 'invalid:/');
+    if (shown.origin !== SITE_ORIGIN || schema.origin !== SITE_ORIGIN || shown.href !== schema.href) {
+      fail(`breadcrumb ${i + 1} href ${shown.href} must equal same-origin BreadcrumbList item ${items[i]?.item}: ${relative}`);
+    }
+  });
+  const main = html.slice(html.indexOf('<main'));
+  const hero = textOf(main.slice(0, main.indexOf('</section>')).replace(/<nav\b[^>]*data-breadcrumb[^>]*>[\s\S]*?<\/nav>/, '')).toLocaleLowerCase();
+  const topics = [webpage.about].flat().filter((node) => node && node['@type']);
+  const want = MENOPAUSE_PAGES.includes(relative) ? 'MedicalCondition' : 'MedicalEntity';
+  if (topics.length !== 1 || typesOf(topics[0]).join() !== want) fail(`area page about must be one ${want} (MedicalCondition only on real conditions): ${relative}`);
+  if (topics.length && !hero.includes(String(topics[0].name).toLocaleLowerCase())) fail(`area page about name "${topics[0]?.name}" must appear in the H1 or lead area: ${relative}`);
+  if (typesOf(topics[0] ?? {}).includes('MedicalCondition')) conditionPages++;
+  if (want === 'MedicalCondition' && String(topics[0]?.name ?? '').trim().split(/\s+/).length > 2) {
+    fail(`MedicalCondition name "${topics[0]?.name}" must be the condition (2 words or fewer), not a service title: ${relative}`);
+  }
+}
+if (conditionPages !== MENOPAUSE_PAGES.length) fail(`expected ${MENOPAUSE_PAGES.length} MedicalCondition pages (Menopausa), found ${conditionPages}`);
+if (areaPages !== 42) fail(`expected 42 area pages (7 areas x 6 locales) with MedicalWebPage, found ${areaPages}`);
+if (profilePages !== ABOUT_PAGES.length) fail(`expected ${ABOUT_PAGES.length} ProfilePage pages, found ${profilePages}`);
+// PR 1b-ii: indexing (D4, D9). Parses dist/llms.txt, the sitemap XML and the built meta descriptions.
+for (const name of existsSync(root) ? readdirSync(root) : []) {
+  if (!name.startsWith('sitemap-') || name === 'sitemap-index.xml' || !name.endsWith('.xml')) continue;
+  for (const [entry] of readFileSync(join(root, name), 'utf8').matchAll(/<url>[\s\S]*?<\/url>/g)) {
+    const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    if (!lastmod || Number.isNaN(Date.parse(lastmod))) fail(`sitemap URL without lastmod (D9): ${entry.match(/<loc>([^<]+)/)?.[1]}`);
+  }
+}
+const llmsText = existsSync(join(root, 'llms.txt')) ? readFileSync(join(root, 'llms.txt'), 'utf8') : '';
+for (const need of [
+  'Clínica Dra. Ligiana Maffini', 'Ligiana Maffini Romanus', 'CRM/PR 17731', 'RQE 37637', '(41) 99510-4424',
+  'Rua Zeila Moura dos Santos, 101, sala 503, Cristo Rei, Curitiba - PR, 80050-605', BOOKING_URL,
+  'Medicina do Estilo de Vida (abordagem)', 'não segunda especialidade no CRM', 'não ginecologia como especialidade CRM',
+  ...['/', '/sobre/', '/especialidades/', '/abordagem/', '/contato/', '/primeira-consulta/'].map((p) => `${origin}${p}`),
+  ...expectedSitemap.filter((url) => !/\/(en|de|it)\//.test(url)),
+]) {
+  if (!llmsText.includes(need)) fail(`llms.txt missing: ${need}`);
+}
+if (llmsText.includes('Termos relacionados')) fail('llms.txt must not carry "Termos relacionados"');
+for (const slug of ['', 'menopausa', 'abordagem', 'pilares']) {
+  const html = existsSync(join(root, slug, 'index.html')) ? readFileSync(join(root, slug, 'index.html'), 'utf8') : '';
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+  const length = [...description].length;
+  if (!length || length >= 120) fail(`meta description must be under 120 characters (${length}): /${slug}${slug ? '/' : ''}`);
+}
+
 // PR 2a: Abordagem and Primeira consulta left the header menu; the footer must link both on every page of a locale.
 const localeLinks = {
   '': ['/abordagem/', '/primeira-consulta/'], en: ['/en/approach/', '/en/first-visit/'], de: ['/de/ansatz/', '/de/erster-termin/'],
@@ -604,22 +685,44 @@ for (const file of pages) {
   }
 }
 
-// Turbo budget: WARN only until the Lighthouse baseline (spec PR 2b makes it fail).
-const warnings = [];
+
+// Turbo budget (spec PR 2b): any breach fails the check.
 const sizeOf = (dir, ext) => (existsSync(dir) ? readdirSync(dir) : [])
   .filter((n) => n.endsWith(ext)).reduce((sum, n) => sum + statSync(join(dir, n)).size, 0);
 const cssBytes = sizeOf(astroDir, '.css');
-if (cssBytes > 52000) warnings.push(`CSS total ${cssBytes} B > 52000 B`);
-const fontBytes = sizeOf(join(root, 'fonts'), '.woff2');
-if (fontBytes > 145000) warnings.push(`fonts total ${fontBytes} B > 145000 B`);
+if (cssBytes > 52000) fail(`budget: CSS total ${cssBytes} B > 52000 B`);
+const fontDir = join(root, 'fonts');
+const fontFiles = (existsSync(fontDir) ? readdirSync(fontDir) : []).filter((n) => n.endsWith('.woff2'));
+const fontBytes = sizeOf(fontDir, '.woff2');
+if (fontFiles.length > 3) fail(`budget: ${fontFiles.length} font files > 3`);
+if (fontBytes > 60000) fail(`budget: fonts total ${fontBytes} B > 60000 B`);
+// Home, about and approach carry a priority photo in each of the 6 locales; fewer means a hero lost it.
+const EXPECTED_PRIORITY_PAGES = 18;
+const avifPriorityPages = new Set();
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const relative = file.slice(root.length);
-  if (Buffer.byteLength(html) > 70000) warnings.push(`HTML ${Buffer.byteLength(html)} B > 70000 B: ${relative}`);
+  if (Buffer.byteLength(html) > 70000) fail(`budget: HTML ${Buffer.byteLength(html)} B > 70000 B: ${relative}`);
+  const fontPreloads = (html.match(/<link\b[^>]*as="font"/g) || []).length;
+  if (fontPreloads > 2) fail(`budget: ${fontPreloads} font preloads > 2: ${relative}`);
   const priority = (html.match(/<img\b[^>]*fetchpriority="high"/g) || []).length;
-  if (priority > 1) warnings.push(`${priority} priority images > 1: ${relative}`);
+  if (priority > 1) fail(`budget: ${priority} priority images > 1: ${relative}`);
+  if (!priority) continue;
+  // The priority photo must ship an AVIF source whose 768w (mobile) file stays <= 40 kB.
+  const picture = (html.match(/<picture\b[^>]*>[\s\S]*?<\/picture>/g) || []).find((p) => /fetchpriority="high"/.test(p));
+  const avif = picture?.match(/<source\b[^>]*srcset="([^"]+)"[^>]*type="image\/avif"/)?.[1];
+  const mobile = avif?.split(',').map((c) => c.trim().split(/\s+/)).find(([, w]) => w === '768w')?.[0];
+  if (!mobile) { fail(`budget: priority image without a 768w AVIF source: ${relative}`); continue; }
+  const lcpBytes = existsSync(join(root, mobile)) ? statSync(join(root, mobile)).size : Infinity;
+  if (lcpBytes > 40000) fail(`budget: priority AVIF 768w ${lcpBytes} B > 40000 B: ${relative} (${mobile})`);
+  avifPriorityPages.add(relative);
 }
-for (const w of warnings) console.warn('verify-dist WARN (budget):', w);
+for (const relative of ['index.html', 'sobre/index.html']) {
+  if (!avifPriorityPages.has(relative)) fail(`budget: ${relative} needs exactly 1 priority image with a 768w AVIF source`);
+}
+if (avifPriorityPages.size !== EXPECTED_PRIORITY_PAGES) {
+  fail(`budget: ${avifPriorityPages.size} pages with an AVIF priority image, expected ${EXPECTED_PRIORITY_PAGES}`);
+}
 
 // CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
 for (const file of pages) {
