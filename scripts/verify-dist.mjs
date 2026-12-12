@@ -522,6 +522,7 @@ for (const file of pages) {
   if (!/(^|\s)min-h-11(\s|$)/.test(attr(tag, 'class') ?? '')) fail(`header "Agendar" tap target below 44px: ${relative}`);
   if (!(attr(tag, 'aria-label') || textOf(cta[1]).trim())) fail(`header "Agendar" without accessible name: ${relative}`);
   if (html.includes('data-auto-open')) fail(`first-visit dialog must not auto-open (data-auto-open): ${relative}`);
+  if (html.includes('first-visit-seen')) fail(`first-visit-seen is no longer stored; remove it from the page: ${relative}`);
 }
 for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
   const script = name.endsWith('.js') ? readFileSync(join(astroDir, name), 'utf8') : '';
