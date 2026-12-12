@@ -542,6 +542,7 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
 // PR 1b-i: entity in the schema. Parses each page's JSON-LD graph from the dist.
 const ABOUT_PAGES = ['sobre', 'en/about', 'de/ueber-uns', 'it/chi-siamo', 'fr/a-propos', 'es/acerca-de'].map((p) => `${p}/index.html`);
 const MENOPAUSE_PAGES = ['menopausa', 'en/menopause', 'de/wechseljahre', 'it/menopausa', 'fr/menopause', 'es/menopausia'].map((p) => `${p}/index.html`);
+const SITE_ORIGIN = 'https://www.draligianamaffini.com.br';
 const typesOf = (node) => [node['@type']].flat();
 let areaPages = 0;
 let conditionPages = 0;
@@ -565,6 +566,9 @@ for (const file of pages) {
   }
   if (ofType('Thing').length) fail(`JSON-LD Thing left, use MedicalCondition or MedicalEntity: ${relative}`);
   const person = ofType('Person')[0];
+  for (const key of ['alumniOf', 'award', 'isAcceptingNewPatients']) {
+    if (person && key in person) fail(`Person must not carry ${key} without data from the Dra.: ${relative}`);
+  }
   const credentials = [person?.hasCredential ?? []].flat();
   for (const need of ['CRM/PR 17731', 'RQE 37637']) {
     if (!credentials.some((c) => c.name === need && c.recognizedBy?.name)) fail(`Person credential "${need}" with recognizedBy missing: ${relative}`);
@@ -576,15 +580,28 @@ for (const file of pages) {
   const webpage = ofType('MedicalWebPage')[0];
   if (!webpage) continue;
   areaPages++;
-  const crumbs = (ofType('BreadcrumbList')[0]?.itemListElement ?? []).map((item) => item.name);
+  const items = ofType('BreadcrumbList')[0]?.itemListElement ?? [];
+  const crumbs = items.map((item) => item.name);
   if (crumbs.length !== 3) fail(`area page BreadcrumbList must have 3 items, found ${crumbs.length}: ${relative}`);
-  const visible = [...html.matchAll(/<(a|span)\b[^>]*data-crumb[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => textOf(m[2]).trim());
+  const clean = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<template\b[\s\S]*?<\/template>/g, '');
+  const crumbNav = clean.match(/<nav\b[^>]*data-breadcrumb[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const visibleCrumbs = [...crumbNav.matchAll(/<(a|span)\b([^>]*data-crumb[^>]*)>([\s\S]*?)<\/\1>/g)];
+  const visible = visibleCrumbs.map((m) => textOf(m[3]).trim());
   if (JSON.stringify(visible) !== JSON.stringify(crumbs)) fail(`visible breadcrumb ${JSON.stringify(visible)} must match BreadcrumbList: ${relative}`);
-  const body = textOf(html.slice(html.indexOf('<body')).replace(/<script\b[\s\S]*?<\/script>/g, ''));
+  visibleCrumbs.forEach((m, i) => {
+    const href = decode(attr(` ${m[2]}`, 'href') ?? `/${relative.replace(/index\.html$/, '')}`);
+    const shown = new URL(href, SITE_ORIGIN);
+    const schema = new URL(String(items[i]?.item ?? ''), 'invalid:/');
+    if (shown.origin !== SITE_ORIGIN || schema.origin !== SITE_ORIGIN || shown.href !== schema.href) {
+      fail(`breadcrumb ${i + 1} href ${shown.href} must equal same-origin BreadcrumbList item ${items[i]?.item}: ${relative}`);
+    }
+  });
+  const main = html.slice(html.indexOf('<main'));
+  const hero = textOf(main.slice(0, main.indexOf('</section>')).replace(/<nav\b[^>]*data-breadcrumb[^>]*>[\s\S]*?<\/nav>/, '')).toLocaleLowerCase();
   const topics = [webpage.about].flat().filter((node) => node && node['@type']);
   const want = MENOPAUSE_PAGES.includes(relative) ? 'MedicalCondition' : 'MedicalEntity';
   if (topics.length !== 1 || typesOf(topics[0]).join() !== want) fail(`area page about must be one ${want} (MedicalCondition only on real conditions): ${relative}`);
-  if (topics.length && !body.includes(topics[0].name)) fail(`area page about name "${topics[0]?.name}" must be a label on the page: ${relative}`);
+  if (topics.length && !hero.includes(String(topics[0].name).toLocaleLowerCase())) fail(`area page about name "${topics[0]?.name}" must appear in the H1 or lead area: ${relative}`);
   if (typesOf(topics[0] ?? {}).includes('MedicalCondition')) conditionPages++;
 }
 if (conditionPages !== MENOPAUSE_PAGES.length) fail(`expected ${MENOPAUSE_PAGES.length} MedicalCondition pages (Menopausa), found ${conditionPages}`);

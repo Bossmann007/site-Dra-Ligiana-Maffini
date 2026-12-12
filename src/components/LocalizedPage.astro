@@ -7,6 +7,7 @@ import FirstVisitDialog from './FirstVisitDialog.astro';
 import BookingSteps from './BookingSteps.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import { photos } from '../data/photos';
+import { onboardingCopy } from '../data/onboarding';
 import { site, booking } from '../data/site';
 import { localizedPath, translations, type Locale, type PageId } from '../data/i18n';
 import { robotsFor } from '../data/indexing';
@@ -20,13 +21,17 @@ const { locale, page } = Astro.props;
 const copy = translations[locale];
 const content = copy.pages[page];
 const isCarePage = ['family', 'lifestyle', 'prevention', 'women', 'menopause', 'weight', 'longevity'].includes(page);
+// Schema about name: the shortest existing label for this area that the H1 shows. Only lifestyle has a label besides the title.
+const aboutName = [content.title, page === 'lifestyle' ? onboardingCopy[locale].lifestyle : content.title]
+  .filter((label) => content.title.toLocaleLowerCase().includes(label.toLocaleLowerCase()))
+  .reduce((a, b) => (b.length < a.length ? b : a));
 const showCare = page === 'home' || page === 'specialties' || page === 'approach';
 const carePages: PageId[] = ['family', 'lifestyle', 'prevention', 'women', 'menopause', 'weight', 'longevity'];
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${site.mapQuery}`;
 const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPortrait : page === 'approach' ? photos.consultation : null;
 ---
 
-<BaseLayout title={content.title} description={content.lead} path={localizedPath(locale, page)} robots={robotsFor(locale, page)} includeMedicalWebPage={isCarePage} aboutTopic={isCarePage ? content.title : undefined}>
+<BaseLayout title={content.title} description={content.lead} path={localizedPath(locale, page)} robots={robotsFor(locale, page)} includeMedicalWebPage={isCarePage} aboutTopic={isCarePage ? aboutName : undefined}>
   <section class="hero-glow relative overflow-hidden border-b border-line/70">
     <BrandPattern />
     <div class:list={['container-site relative grid gap-10 py-16 md:py-24', photo && 'md:grid-cols-[1.05fr_0.95fr] md:items-center']}>
