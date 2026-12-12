@@ -1,0 +1,32 @@
+---
+import { breadcrumbTrail } from '../lib/breadcrumb';
+import type { Locale } from '../data/i18n';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+}
+
+const { locale, path, title } = Astro.props;
+const trail = breadcrumbTrail(locale, path, title);
+---
+
+<nav class="mb-6 text-sm text-ink-soft" data-breadcrumb>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      trail.map((crumb, index) =>
+        index < trail.length - 1 ? (
+          <li>
+            <a href={crumb.path} class="hover:text-gold-deep" data-crumb>{crumb.name}</a>
+            <span aria-hidden="true" class="ml-2">/</span>
+          </li>
+        ) : (
+          <li>
+            <span aria-current="page" class="text-ink" data-crumb>{crumb.name}</span>
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>

@@ -1,5 +1,5 @@
 ---
-import { nav, site } from '../data/site';
+import { nav, booking } from '../data/site';
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { careNav, languageNames, localeFromPath, localizedPath, locales, pageFromPath, translations, type PageId } from '../data/i18n';
@@ -7,12 +7,17 @@ import { careNav, languageNames, localeFromPath, localizedPath, locales, pageFro
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const locale = localeFromPath(Astro.url.pathname);
 const pageId = pageFromPath(Astro.url.pathname) ?? 'home';
-const navPages: PageId[] = ['home', 'about', 'specialties', 'approach', 'contact', 'firstVisit'];
-const menu = navPages.map((page, index) => ({
-  page,
-  href: localizedPath(locale, page),
-  label: locale === 'pt-BR' ? nav[index].label : translations[locale].nav[index],
-}));
+// Label order in `nav` and `translations[*].nav`; the menu shows a subset in its own order.
+const labelOrder: PageId[] = ['home', 'about', 'specialties', 'approach', 'contact', 'firstVisit'];
+const navPages: PageId[] = ['home', 'specialties', 'about', 'contact'];
+const menu = navPages.map((page) => {
+  const index = labelOrder.indexOf(page);
+  return {
+    page,
+    href: localizedPath(locale, page),
+    label: locale === 'pt-BR' ? nav[index].label : translations[locale].nav[index],
+  };
+});
 const careLinks = careNav.map((item) => ({
   href: localizedPath(locale, item.page),
   label: locale === 'pt-BR' ? item.label : translations[locale].pages[item.page].title,
@@ -34,7 +39,7 @@ const careActive = careLinks.some((item) => isActive(item.href)) || isActive(loc
 
 <header class="sticky top-0 z-40 border-b border-line/80 marble-surface backdrop-blur-md" data-site-header>
   <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
-  <div class="container-site flex min-h-16 items-center justify-between gap-4 py-3">
+  <div class="container-site flex min-h-16 items-center justify-between gap-2 py-3 sm:gap-4">
     <Logo />
 
     <nav class="hidden items-center gap-3 xl:flex" aria-label={ui.main}>
@@ -68,7 +73,7 @@ const careActive = careLinks.some((item) => isActive(item.href)) || isActive(loc
       }
     </nav>
 
-    <div class="flex items-center gap-2 md:gap-3">
+    <div class="flex items-center gap-1 sm:gap-2 md:gap-3">
       <details class="relative" data-nav-item>
         <summary class="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full border border-line bg-surface px-2 text-xs font-semibold text-ink [&::-webkit-details-marker]:hidden" aria-label={`${locale === 'pt-BR' ? 'PT' : locale.toUpperCase()}: ${ui.language}`}>
           {locale === 'pt-BR' ? 'PT' : locale.toUpperCase()}
@@ -84,13 +89,18 @@ const careActive = careLinks.some((item) => isActive(item.href)) || isActive(loc
       <ThemeToggle />
 
       <a
-        href={site.whatsapp}
-        class="btn-primary hidden text-sm md:inline-flex"
+        href={booking.url}
+        class="btn-primary min-h-11 min-w-11 px-0 text-sm md:px-6"
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={ui.book}
         data-header-cta
       >
-        {ui.book}
+        {/* Below 768px the header row has no room for the text: calendar icon, same accessible name. */}
+        <svg class="md:hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" stroke-linecap="round" />
+        </svg>
+        <span class="hidden md:inline">{ui.book}</span>
       </a>
 
       <details class="relative xl:hidden" data-nav-item>
@@ -126,8 +136,8 @@ const careActive = careLinks.some((item) => isActive(item.href)) || isActive(loc
             {care.label}
           </a>
         ))}
-        <a href={site.whatsapp} class="btn-primary mt-2 w-full text-sm" target="_blank" rel="noopener noreferrer">
-          WhatsApp
+        <a href={booking.url} class="btn-primary mt-2 w-full text-sm" target="_blank" rel="noopener noreferrer">
+          {ui.book}
         </a>
       </nav>
     </details>

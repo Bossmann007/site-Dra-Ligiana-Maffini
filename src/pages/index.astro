@@ -8,7 +8,8 @@ import BrandImage from '../components/BrandImage.astro';
 import SpecialtyCardBand from '../components/SpecialtyCardBand.astro';
 import MevPillarsBand from '../components/MevPillarsBand.astro';
 import FirstVisitDialog from '../components/FirstVisitDialog.astro';
-import { site, services } from '../data/site';
+import BookingSteps from '../components/BookingSteps.astro';
+import { site, services, booking, credentialLine } from '../data/site';
 import { photos, homeGallery } from '../data/photos';
 
 const description =
@@ -24,18 +25,18 @@ const description =
         <h1 class="heading-display mt-4 max-w-2xl text-balance" data-hero-title>
           Médica de família em Curitiba
         </h1>
-        <p class="mt-3 text-sm text-ink-soft">{site.doctor} · {site.crm} · {site.rqe}</p>
+        <p class="mt-3 text-sm text-ink-soft" data-credentials="hero">{credentialLine}</p>
         <p class="prose-site mt-6 max-w-xl" data-hero-subtitle>
           {site.specialtyShort}. Consultas longas em prevenção, saúde da mulher 40+, menopausa,
           emagrecimento clínico e longevidade — presencial no Cristo Rei, em Curitiba, e teleconsulta
           para continuidade na região metropolitana.
         </p>
         <div class="mt-8 flex flex-wrap gap-3" data-hero-cta>
-          <a href={site.whatsapp} class="btn-primary" target="_blank" rel="noopener noreferrer">
+          <a href={booking.url} class="btn-primary" target="_blank" rel="noopener noreferrer">
             Agendar pelo WhatsApp
           </a>
           <a href="/abordagem/" class="btn-secondary">Conhecer a abordagem</a>
-          <a href="/primeira-consulta/" class="btn-secondary" data-first-visit-open>Primeira consulta? Veja como funciona</a>
+          <a href="/primeira-consulta/" class="btn-secondary">Primeira consulta? Veja como funciona</a>
         </div>
       </div>
 
@@ -83,7 +84,7 @@ const description =
               <h3 class="relative font-display text-2xl text-ink" data-split-title>{service.title}</h3>
               <p class="relative prose-site mt-3 text-base" data-service-description>{service.description}</p>
               <a
-                href={site.whatsapp}
+                href={booking.url}
                 class="relative mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gold-deep"
                 data-service-cta
                 target="_blank"
@@ -132,20 +133,18 @@ const description =
   </section>
 
   <section class="container-site py-16 md:py-24">
-    <div class="card-soft mx-auto max-w-3xl text-center" data-cta-block>
+    <div class="card-soft mx-auto max-w-5xl text-center" data-cta-block>
       <BrandImage variant="mark" />
       <p class="eyebrow mt-6" data-eyebrow>Próximo passo</p>
       <h2 class="heading-section mx-auto mt-3 max-w-xl" data-section-title>Agende sua consulta com calma e atenção</h2>
       <p class="prose-site mx-auto mt-4 max-w-lg">
         WhatsApp {site.phone} · {site.instagram.personalHandle} · {site.address.neighborhood}, {site.address.city}
       </p>
+      <BookingSteps locale="pt-BR" />
       <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href={site.whatsapp} class="btn-primary" target="_blank" rel="noopener noreferrer">
-          Falar no WhatsApp
-        </a>
         <a href="/contato/" class="btn-secondary">Ver endereço e mapa</a>
       </div>
     </div>
   </section>
-  <FirstVisitDialog locale="pt-BR" autoOpen />
+  <FirstVisitDialog locale="pt-BR" />
 </BaseLayout>

@@ -1,0 +1,28 @@
+---
+// "Quero marcar" in three steps, on the page (no modal). Copy comes only from onboardingCopy.
+import { booking } from '../data/site';
+import { onboardingCopy } from '../data/onboarding';
+import type { Locale } from '../data/i18n';
+
+interface Props { locale: Locale }
+
+const copy = onboardingCopy[Astro.props.locale];
+const steps = [
+  { title: copy.purpose, text: copy.intro },
+  { title: copy.prepareTitle, text: copy.prepareIntro },
+  { title: copy.contactTitle, text: copy.contactIntro, link: copy.whatsapp },
+];
+---
+
+<ol class="mt-8 grid gap-4 text-left md:grid-cols-3" data-booking-steps>
+  {steps.map((step, index) => (
+    <li class="rounded-2xl border border-line bg-surface/70 p-5">
+      <span class="font-display text-3xl text-gold-deep" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+      <h3 class="mt-2 font-display text-xl text-ink">{step.title}</h3>
+      <p class="mt-2 text-sm text-ink-soft">{step.text}</p>
+      {step.link && (
+        <a href={booking.url} class="btn-primary mt-4" target="_blank" rel="noopener noreferrer">{step.link}</a>
+      )}
+    </li>
+  ))}
+</ol>

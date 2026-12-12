@@ -5,7 +5,7 @@ import BrandPattern from '../components/BrandPattern.astro';
 import BrandImage from '../components/BrandImage.astro';
 import SpecialtyCardBand from '../components/SpecialtyCardBand.astro';
 import MevPillarsBand from '../components/MevPillarsBand.astro';
-import { site } from '../data/site';
+import { booking, credentialLine } from '../data/site';
 import { photos } from '../data/photos';
 
 const description =
@@ -67,6 +67,7 @@ const steps = [
           O cuidado começa pela relação médico-paciente: entender quem você é, como vive e o que
           deseja preservar ou transformar na sua saúde.
         </p>
+        <p class="mt-3 text-sm text-ink-soft" data-credentials="hero">{credentialLine}</p>
       </div>
       <figure class="relative" data-hero-media>
         <div class="photo-frame">
@@ -107,7 +108,7 @@ const steps = [
               <h3 class="relative font-display text-2xl text-ink" data-split-title>{pillar.title}</h3>
               <p class="relative prose-site mt-3 text-base">{pillar.description}</p>
               <a
-                href={site.whatsapp}
+                href={booking.url}
                 class="relative mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-gold-deep"
                 data-service-cta
                 target="_blank"
@@ -192,7 +193,7 @@ const steps = [
         Atendimento presencial na clínica em Curitiba, no bairro Cristo Rei, e teleconsulta para
         continuidade do cuidado quando indicado clinicamente.
       </p>
-      <a href={site.whatsapp} class="btn-primary mt-6 inline-flex" target="_blank" rel="noopener noreferrer" data-magnetic>
+      <a href={booking.url} class="btn-primary mt-6 inline-flex" target="_blank" rel="noopener noreferrer" data-magnetic>
         Agendar consulta
       </a>
     </div>

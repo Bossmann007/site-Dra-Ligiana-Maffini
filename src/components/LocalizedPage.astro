@@ -4,8 +4,11 @@ import BrandPattern from './BrandPattern.astro';
 import Photo from './Photo.astro';
 import MapEmbed from './MapEmbed.astro';
 import FirstVisitDialog from './FirstVisitDialog.astro';
+import BookingSteps from './BookingSteps.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
 import { photos } from '../data/photos';
-import { site } from '../data/site';
+import { onboardingCopy } from '../data/onboarding';
+import { site, booking } from '../data/site';
 import { localizedPath, translations, type Locale, type PageId } from '../data/i18n';
 import { robotsFor } from '../data/indexing';
 
@@ -18,23 +21,30 @@ const { locale, page } = Astro.props;
 const copy = translations[locale];
 const content = copy.pages[page];
 const isCarePage = ['family', 'lifestyle', 'prevention', 'women', 'menopause', 'weight', 'longevity'].includes(page);
+// Schema about name: the shortest existing label for this area that the H1 shows. Only lifestyle has a label besides the title.
+// Menopause is a MedicalCondition: name it with the condition word already in each H1, first letter capitalized.
+const menopauseCondition: Record<typeof locale, string> = { en: 'Menopause', de: 'Wechseljahre', it: 'Menopausa', fr: 'Ménopause', es: 'Menopausia' };
+const aboutName = page === 'menopause' ? menopauseCondition[locale] : [content.title, page === 'lifestyle' ? onboardingCopy[locale].lifestyle : content.title]
+  .filter((label) => content.title.toLocaleLowerCase().includes(label.toLocaleLowerCase()))
+  .reduce((a, b) => (b.length < a.length ? b : a));
 const showCare = page === 'home' || page === 'specialties' || page === 'approach';
 const carePages: PageId[] = ['family', 'lifestyle', 'prevention', 'women', 'menopause', 'weight', 'longevity'];
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${site.mapQuery}`;
 const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPortrait : page === 'approach' ? photos.consultation : null;
 ---
 
-<BaseLayout title={content.title} description={content.lead} path={localizedPath(locale, page)} robots={robotsFor(locale, page)} includeMedicalWebPage={isCarePage} aboutTopic={isCarePage ? content.title : undefined}>
+<BaseLayout title={content.title} description={content.lead} path={localizedPath(locale, page)} robots={robotsFor(locale, page)} includeMedicalWebPage={isCarePage} aboutTopic={isCarePage ? aboutName : undefined}>
   <section class="hero-glow relative overflow-hidden border-b border-line/70">
     <BrandPattern />
     <div class:list={['container-site relative grid gap-10 py-16 md:py-24', photo && 'md:grid-cols-[1.05fr_0.95fr] md:items-center']}>
       <div>
+        {isCarePage && <Breadcrumbs locale={locale} path={localizedPath(locale, page)} title={content.title} />}
         <p class="eyebrow">{site.address.neighborhood} · {site.address.city}</p>
         <h1 class="heading-display mt-4 max-w-3xl text-balance">{content.title}</h1>
         <p class="prose-site mt-6 max-w-2xl">{content.lead}</p>
         {page !== 'privacy' && (
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href={site.whatsapp} class="btn-primary" target="_blank" rel="noopener noreferrer">{copy.ui.book}</a>
+            <a href={booking.url} class="btn-primary" target="_blank" rel="noopener noreferrer">{copy.ui.book}</a>
             {page !== 'contact' && <a href={localizedPath(locale, page === 'home' ? 'firstVisit' : 'contact')} class="btn-secondary">{page === 'home' ? copy.nav[5] : copy.nav[4]}</a>}
           </div>
         )}
@@ -68,6 +78,7 @@ const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPort
           <p class="prose-site mt-3">{copy.ui.consultationLanguages}</p>
         </div>
       )}
+      {page === 'home' && <BookingSteps locale={locale} />}
     </div>
   </section>
 
@@ -101,5 +112,5 @@ const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPort
       <a href={localizedPath(locale, 'specialties')} class="mt-5 inline-block font-medium text-gold-deep hover:underline">← {copy.ui.care}</a>
     </section>
   )}
-  {page === 'home' && <FirstVisitDialog locale={locale} autoOpen />}
+  {page === 'home' && <FirstVisitDialog locale={locale} />}
 </BaseLayout>

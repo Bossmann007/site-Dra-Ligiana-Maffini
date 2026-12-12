@@ -5,8 +5,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandPattern from '../components/BrandPattern.astro';
 import MevPillarsBand from '../components/MevPillarsBand.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
-import { site } from '../data/site';
+import { site, booking, credentialLine } from '../data/site';
 import { withTrailingSlash } from '../lib/paths';
+import { careNav, pageFromPath } from '../data/i18n';
 
 interface Props {
   specialty: Specialty;
@@ -16,6 +17,9 @@ const { specialty } = Astro.props;
 const related = getRelatedSpecialties(specialty.slug);
 const showPilaresCard = showsMevPillarsCard(specialty.slug);
 const path = withTrailingSlash(`/${specialty.slug}`);
+// Schema about name: the shortest existing label for this area (title or menu label); ties keep the title.
+const aboutName = [specialty.title, careNav.find((item) => item.page === pageFromPath(path))?.label ?? specialty.title]
+  .reduce((a, b) => (b.length < a.length ? b : a));
 const cluster = [
   { slug: 'menopausa', href: '/menopausa/', label: 'menopausa' },
   { slug: 'emagrecimento', href: '/emagrecimento/', label: 'emagrecimento clínico' },
@@ -23,6 +27,7 @@ const cluster = [
 ] as const;
 const clusterPeers = cluster.filter((item) => item.slug !== specialty.slug);
 import EvidenceBlock from './EvidenceBlock.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
 ---
 
 <BaseLayout
@@ -31,16 +36,17 @@ import EvidenceBlock from './EvidenceBlock.astro';
   path={path}
   faqItems={specialty.faq}
   includeMedicalWebPage={true}
-  aboutTopic={specialty.schemaTopic}
+  aboutTopic={aboutName}
 >
   <section class="hero-glow relative overflow-hidden border-b border-line/70">
     <BrandPattern />
     <div class="container-site relative py-16 md:py-24">
+      <Breadcrumbs locale="pt-BR" path={path} title={specialty.metaTitle} />
       <p class="eyebrow" data-hero-eyebrow>{specialty.title}</p>
       <h1 class="heading-display mt-3 max-w-3xl text-balance" data-hero-title>{specialty.h1}</h1>
       <p class="prose-site mt-6 max-w-2xl text-lg leading-relaxed" data-hero-subtitle>{specialty.lead}</p>
-      <p class="mt-4 text-sm text-ink-soft">
-        {site.fullName} · {site.crm} · {site.rqe} · {site.address.neighborhood}, {site.address.city}
+      <p class="mt-4 text-sm text-ink-soft" data-credentials="hero">
+        {credentialLine} · {site.address.neighborhood}, {site.address.city}
         <a href="/sobre/" class="ml-2 font-medium text-gold-deep underline">Formação e trajetória</a>
       </p>
     </div>
@@ -135,7 +141,7 @@ import EvidenceBlock from './EvidenceBlock.astro';
       <p class="prose-site mx-auto mt-4 max-w-lg">
         Presencial no Cristo Rei ou teleconsulta quando indicado. WhatsApp {site.phone} · {site.crm}
       </p>
-      <a href={site.whatsapp} class="btn-primary mt-8" target="_blank" rel="noopener noreferrer" data-magnetic>
+      <a href={booking.url} class="btn-primary mt-8" target="_blank" rel="noopener noreferrer" data-magnetic>
         Falar no WhatsApp
       </a>
     </div>

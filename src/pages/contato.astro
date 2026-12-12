@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandPattern from '../components/BrandPattern.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
-import { site, faq, languagesNote, serviceAreaNote } from '../data/site';
+import { site, faq, languagesNote, serviceAreaNote, booking, credentialLine } from '../data/site';
 
 const description =
   'Consultório da Dra. Ligiana Maffini no Cristo Rei, Curitiba: endereço, mapa e WhatsApp para agendar sua consulta de medicina de família.';
@@ -20,7 +20,7 @@ const contactItems = [
   {
     label: 'WhatsApp',
     content: site.phone,
-    link: site.whatsapp,
+    link: booking.url,
     external: true,
   },
   {
@@ -45,8 +45,8 @@ import CareLinks from '../components/CareLinks.astro';
     <div class="container-site relative py-16 md:py-20">
       <p class="eyebrow" data-hero-eyebrow>Contato</p>
       <h1 class="heading-display mt-3 max-w-2xl" data-hero-title>Consultório no Cristo Rei, Curitiba</h1>
-      <p class="prose-site mt-4 max-w-xl" data-hero-subtitle>
-        {site.fullName} · {site.crm} · {site.address.full}
+      <p class="prose-site mt-4 max-w-xl" data-hero-subtitle data-credentials="hero">
+        {credentialLine} · {site.address.full}
       </p>
       <p class="prose-site mt-4 max-w-xl" data-hero-subtitle>
         {serviceAreaNote}
@@ -98,7 +98,7 @@ import CareLinks from '../components/CareLinks.astro';
           </div>
         </div>
 
-        <a href={site.whatsapp} class="btn-primary mt-10 md:hidden" target="_blank" rel="noopener noreferrer" data-hero-cta data-magnetic>
+        <a href={booking.url} class="btn-primary mt-10 md:hidden" target="_blank" rel="noopener noreferrer" data-hero-cta data-magnetic>
           Agendar pelo WhatsApp
         </a>
       </div>
