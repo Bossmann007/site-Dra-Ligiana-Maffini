@@ -52,6 +52,10 @@ const description =
             segurança e operação do site (LGPD, art. 7º, IX).
           </li>
           <li>
+            <strong>Medição de audiência</strong> (Cloudflare Web Analytics): legítimo interesse em medir, de forma
+            agregada, a audiência e o desempenho do site (art. 7º, IX).
+          </li>
+          <li>
             <strong>Mapa do Google</strong>: carregado somente depois que você clica em “Carregar mapa”, ação
             que tratamos como seu consentimento para o envio do seu IP ao Google (art. 7º, I).
           </li>
@@ -107,10 +111,14 @@ const description =
             <strong>Cloudflare Workers (Workers Assets)</strong> — hospedagem estática; logs técnicos de acesso podem ser
             gerados pelo provedor.
           </li>
+          <li>
+            <strong>Cloudflare Web Analytics</strong> — medição de audiência sem cookies nem localStorage; registra a página
+            visitada, de onde veio a visita, navegador e tipo de aparelho, país e tempos de carregamento. Segundo a Cloudflare,
+            o endereço IP é descartado e não fica armazenado.
+          </li>
         </ul>
         <p class="mt-3 text-sm text-ink-soft">
-          Tipografia autohospedada (sem Google Fonts). Este site não define cookies próprios nem usa analytics
-          de terceiros; o mapa do Google, depois que você clica para carregá-lo, pode definir cookies dele. Cloudflare, Google e Meta
+          Tipografia autohospedada (sem Google Fonts). Este site não define cookies próprios; o mapa do Google, depois que você clica para carregá-lo, pode definir cookies dele. Cloudflare, Google e Meta
           podem processar dados em outros países, conforme as políticas de cada um. Este site não mantém
           banco de dados de visitantes.
         </p>
