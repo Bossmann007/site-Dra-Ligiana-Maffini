@@ -1,33 +1,10 @@
+/* 3 files (PR 2b budget): Cormorant 400 text renders with the 500 file; Source 600/700 render with the 500 file. */
 @font-face {
   font-family: 'Cormorant Garamond';
   font-style: normal;
   font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Cormorant Garamond';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
+  font-weight: 400 500;
   src: url('/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Cormorant Garamond';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('/fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Cormorant Garamond';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2');
 }
 
 @font-face {
@@ -42,14 +19,6 @@
   font-family: 'Source Sans 3';
   font-style: normal;
   font-display: swap;
-  font-weight: 500;
+  font-weight: 500 700;
   src: url('/fonts/source-sans-3-latin-500-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('/fonts/source-sans-3-latin-600-normal.woff2') format('woff2');
 }

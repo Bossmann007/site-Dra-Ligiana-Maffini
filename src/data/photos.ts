@@ -1,13 +1,13 @@
-import hero from '../assets/images/hero.jpg';
-import lifestyle from '../assets/images/lifestyle.jpg';
-import seated from '../assets/images/seated.jpg';
-import goldPortrait from '../assets/images/gold-portrait.jpg';
-import portraitSmile from '../assets/images/portrait-smile.jpg';
-import clinicMoment from '../assets/images/clinic-moment.jpg';
-import consultation from '../assets/images/consultation.jpg';
-import clinicPhoto1 from '../assets/images/clinic-photo-1.webp';
-import clinicPhoto2 from '../assets/images/clinic-photo-2.webp';
-import clinicPhoto3 from '../assets/images/clinic-photo-3.webp';
+import hero from '../assets/images/dra-ligiana-maffini-retrato-profissional.jpg';
+import lifestyle from '../assets/images/dra-ligiana-maffini-sobretudo-caramelo.jpg';
+import seated from '../assets/images/dra-ligiana-maffini-sentada-terno-branco.jpg';
+import goldPortrait from '../assets/images/dra-ligiana-maffini-retrato-dourado.jpg';
+import portraitSmile from '../assets/images/dra-ligiana-maffini-sorrindo-terno-branco.jpg';
+import clinicMoment from '../assets/images/dra-ligiana-maffini-blazer-marinho-bracos-cruzados.jpg';
+import consultation from '../assets/images/dra-ligiana-maffini-caminhando-blusa-dourada.jpg';
+import clinicPhoto1 from '../assets/images/clinica-dra-ligiana-maffini-sala-de-espera.webp';
+import clinicPhoto2 from '../assets/images/consultorio-dra-ligiana-maffini-sala-de-atendimento.webp';
+import clinicPhoto3 from '../assets/images/consultorio-dra-ligiana-maffini-poltronas.webp';
 
 export const photos = {
   hero,
