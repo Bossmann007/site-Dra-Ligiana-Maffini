@@ -553,28 +553,47 @@ for (const file of pages) {
 }
 
 // PR D10: cookieless analytics. Parses dist/_headers and the built privacy pages.
-const CSP_INSIGHTS = { 'script-src': 'https://static.cloudflareinsights.com', 'connect-src': 'https://cloudflareinsights.com' };
+// Exact CSP: main's directives plus the beacon host in script-src only; automatic injection posts to same-origin /cdn-cgi/rum.
+const INSIGHTS_HOST = 'https://static.cloudflareinsights.com';
+const EXPECTED_CSP = {
+  'default-src': "'self'", 'img-src': "'self' data: blob: https:", 'script-src': `'self' ${INSIGHTS_HOST}`,
+  'style-src': "'self' 'unsafe-inline'", 'font-src': "'self'", 'frame-src': 'https://maps.google.com https://www.google.com',
+  'connect-src': "'self'", 'base-uri': "'self'", 'form-action': "'self' https://wa.me mailto:",
+};
 const headersText = existsSync(headersFile) ? readFileSync(headersFile, 'utf8') : '';
 const cspLines = headersText.split('\n').filter((line) => /^\s*Content-Security-Policy:/.test(line));
 if (cspLines.length !== 1) fail(`_headers must carry exactly one CSP, found ${cspLines.length}`);
-let cspAllowsInsights = false;
-for (const directive of (cspLines[0] ?? '').replace(/^\s*Content-Security-Policy:/, '').split(';')) {
-  const [name, ...sources] = directive.trim().split(/\s+/);
-  if (name === 'script-src' && sources.includes("'unsafe-inline'")) fail("CSP script-src must not allow 'unsafe-inline'");
-  for (const source of sources.filter((s) => s.includes('cloudflareinsights'))) {
-    if (!Object.hasOwn(CSP_INSIGHTS, name) || CSP_INSIGHTS[name] !== source) fail(`CSP allows cloudflareinsights outside its exact script-src/connect-src host: ${name} ${source}`);
-    else cspAllowsInsights = true;
+const cspEntries = (cspLines[0] ?? '').replace(/^\s*Content-Security-Policy:/, '').split(';').map((d) => d.trim()).filter(Boolean)
+  .map((d) => [d.split(/\s+/)[0], d.replace(/^\S+\s*/, '')]);
+const csp = Object.fromEntries(cspEntries);
+if (Object.keys(csp).length !== cspEntries.length) fail('CSP repeats a directive');
+for (const name of new Set([...Object.keys(EXPECTED_CSP), ...Object.keys(csp)])) {
+  if (!Object.hasOwn(EXPECTED_CSP, name) || csp[name] !== EXPECTED_CSP[name]) {
+    fail(`CSP ${name} must be exactly "${EXPECTED_CSP[name] ?? '(absent)'}", found "${csp[name] ?? '(absent)'}"`);
   }
 }
+const cspAllowsInsights = (csp['script-src'] ?? '').split(/\s+/).includes(INSIGHTS_HOST);
 if (headersText.replace(cspLines[0] ?? '', '').includes('cloudflareinsights')) fail('cloudflareinsights in _headers outside the CSP');
 const PRIVACY_PAGES = ['privacidade', 'en/privacy', 'de/datenschutz', 'it/privacy', 'fr/confidentialite', 'es/privacidad'];
 const NO_ANALYTICS = ['nem usa analytics', 'or analytics are used', 'oder Analysewerkzeuge', 'o analytics di terzi', 'ni outil d’analyse',
   'ni herramientas de análisis', 'sem analytics', 'no analytics', 'keine Analyse', 'senza analytics', 'sans analytics', 'sin analytics'];
+const PRIVACY_ANALYTICS = {
+  privacidade: ['legítimo interesse em medir, de forma agregada, a audiência e o desempenho do site', 'sem cookies nem localStorage'],
+  'en/privacy': ['legitimate interest in measuring audience and site performance in aggregate', 'without cookies or localStorage'],
+  'de/datenschutz': ['berechtigten Interesse, Reichweite und Leistung der Website in aggregierter Form zu messen', 'ohne Cookies oder localStorage'],
+  'it/privacy': ['legittimo interesse a misurare in forma aggregata il pubblico e le prestazioni del sito', 'senza cookie né localStorage'],
+  'fr/confidentialite': ['intérêt légitime à mesurer de manière agrégée l’audience et les performances du site', 'sans cookies ni localStorage'],
+  'es/privacidad': ['interés legítimo en medir de forma agregada la audiencia y el rendimiento del sitio', 'sin cookies ni localStorage'],
+};
 const privacyTexts = PRIVACY_PAGES.map((path) => {
   const file = join(root, path, 'index.html');
   if (!existsSync(file)) { fail(`privacy page missing: ${path}/`); return ''; }
   const text = textOf(readFileSync(file, 'utf8'));
   for (const phrase of NO_ANALYTICS) if (text.includes(phrase)) fail(`privacy page still says there is no analytics ("${phrase}"): ${path}/`);
+  const [basis, cookieless] = PRIVACY_ANALYTICS[path];
+  if (!text.includes(basis)) fail(`privacy page missing the analytics legal basis (art. 7, IX): ${path}/`);
+  if (!text.includes(cookieless)) fail(`privacy page missing the cookieless analytics wording: ${path}/`);
+  if (/fingerprint|empreinte|identificação do aparelho/i.test(text)) fail(`privacy page overclaims on fingerprinting: ${path}/`);
   return text;
 });
 const policyNamesAnalytics = privacyTexts.every((text) => text.includes('Cloudflare Web Analytics'));
