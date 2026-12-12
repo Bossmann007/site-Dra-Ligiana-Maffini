@@ -528,6 +528,7 @@ const llmsText = existsSync(join(root, 'llms.txt')) ? readFileSync(join(root, 'l
 for (const need of [
   'Clínica Dra. Ligiana Maffini', 'Ligiana Maffini Romanus', 'CRM/PR 17731', 'RQE 37637', '(41) 99510-4424',
   'Rua Zeila Moura dos Santos, 101, sala 503, Cristo Rei, Curitiba - PR, 80050-605', BOOKING_URL,
+  'Medicina do Estilo de Vida (abordagem)', 'não segunda especialidade no CRM', 'não ginecologia como especialidade CRM',
   ...['/', '/sobre/', '/especialidades/', '/abordagem/', '/contato/', '/primeira-consulta/'].map((p) => `${origin}${p}`),
   ...expectedSitemap.filter((url) => !/\/(en|de|it)\//.test(url)),
 ]) {

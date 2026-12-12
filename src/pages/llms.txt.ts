@@ -5,6 +5,17 @@ import { specialties } from '../data/specialties';
 
 const abs = (path: string) => `${site.url}${path}`;
 
+/** Labels and notes kept verbatim from the former public/llms.txt (only the "Termos relacionados" list was dropped). */
+const careNotes: Record<string, [label: string, note: string]> = {
+  'medicina-de-familia': ['Medicina de Família e Comunidade', `Atendimento com a ${site.doctor} (${site.crm} · ${site.rqe}).`],
+  'medicina-do-estilo-de-vida': ['Medicina do Estilo de Vida (abordagem)', `${site.doctor}: médica de família com formação/abordagem MEV, não segunda especialidade no CRM.`],
+  prevencao: ['Atenção primária e prevenção', `Atendimento com a ${site.doctor}, médica de família.`],
+  'saude-da-mulher': ['Saúde da mulher 40+', `Atendimento com a ${site.doctor}, médica de família (não ginecologia como especialidade CRM).`],
+  menopausa: ['Menopausa', `Atendimento com a ${site.doctor}, médica de família no Cristo Rei.`],
+  emagrecimento: ['Emagrecimento (acompanhamento clínico)', `Atendimento com a ${site.doctor} — sem promessa milagrosa (CFM).`],
+  longevidade: ['Longevidade', `Atendimento com a ${site.doctor}, médica de família.`],
+};
+
 const body = `# ${site.name} — ${site.address.city}, ${site.address.state}
 
 Site oficial: ${abs('/')}
@@ -25,7 +36,12 @@ Emagrecimento: acompanhamento clínico baseado em evidências — sem promessas 
 
 ## Páginas citáveis (URLs absolutas)
 
-${specialties.map((s, i) => `${i + 1}. ${s.title} — ${abs(`/${s.slug}/`)}`).join('\n')}
+${specialties
+  .map((s, i) => {
+    const [label, note] = careNotes[s.slug] ?? [s.title, ''];
+    return `${i + 1}. ${label} — ${abs(`/${s.slug}/`)}${note ? `\n   ${note}` : ''}`;
+  })
+  .join('\n')}
 Índice: ${abs('/especialidades/')}
 
 ## Seis pilares da Medicina do Estilo de Vida
