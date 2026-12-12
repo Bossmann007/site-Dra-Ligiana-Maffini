@@ -541,8 +541,10 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
 
 // PR 1b-i: entity in the schema. Parses each page's JSON-LD graph from the dist.
 const ABOUT_PAGES = ['sobre', 'en/about', 'de/ueber-uns', 'it/chi-siamo', 'fr/a-propos', 'es/acerca-de'].map((p) => `${p}/index.html`);
+const MENOPAUSE_PAGES = ['menopausa', 'en/menopause', 'de/wechseljahre', 'it/menopausa', 'fr/menopause', 'es/menopausia'].map((p) => `${p}/index.html`);
 const typesOf = (node) => [node['@type']].flat();
 let areaPages = 0;
+let conditionPages = 0;
 let profilePages = 0;
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -561,7 +563,7 @@ for (const file of pages) {
     if (keys.length === 1 && keys[0] === '@id' && !defined.has(node['@id'])) fail(`JSON-LD @id does not resolve in the page graph: ${node['@id']} ${relative}`);
     if ([node.sameAs ?? []].flat().some((url) => /doctoralia/i.test(String(url)))) fail(`Doctoralia must stay out of sameAs: ${relative}`);
   }
-  if (ofType('Thing').length) fail(`JSON-LD Thing left, use MedicalCondition: ${relative}`);
+  if (ofType('Thing').length) fail(`JSON-LD Thing left, use MedicalCondition or MedicalEntity: ${relative}`);
   const person = ofType('Person')[0];
   const credentials = [person?.hasCredential ?? []].flat();
   for (const need of ['CRM/PR 17731', 'RQE 37637']) {
@@ -578,10 +580,14 @@ for (const file of pages) {
   if (crumbs.length !== 3) fail(`area page BreadcrumbList must have 3 items, found ${crumbs.length}: ${relative}`);
   const visible = [...html.matchAll(/<(a|span)\b[^>]*data-crumb[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => textOf(m[2]).trim());
   if (JSON.stringify(visible) !== JSON.stringify(crumbs)) fail(`visible breadcrumb ${JSON.stringify(visible)} must match BreadcrumbList: ${relative}`);
-  const main = textOf(html.slice(html.indexOf('<main')).replace(/<script\b[\s\S]*?<\/script>/g, ''));
-  const conditions = [webpage.about].flat().filter((node) => node && typesOf(node).includes('MedicalCondition'));
-  if (conditions.length !== 1 || !main.includes(conditions[0].name)) fail(`area page about must be one MedicalCondition named on the page: ${relative}`);
+  const body = textOf(html.slice(html.indexOf('<body')).replace(/<script\b[\s\S]*?<\/script>/g, ''));
+  const topics = [webpage.about].flat().filter((node) => node && node['@type']);
+  const want = MENOPAUSE_PAGES.includes(relative) ? 'MedicalCondition' : 'MedicalEntity';
+  if (topics.length !== 1 || typesOf(topics[0]).join() !== want) fail(`area page about must be one ${want} (MedicalCondition only on real conditions): ${relative}`);
+  if (topics.length && !body.includes(topics[0].name)) fail(`area page about name "${topics[0]?.name}" must be a label on the page: ${relative}`);
+  if (typesOf(topics[0] ?? {}).includes('MedicalCondition')) conditionPages++;
 }
+if (conditionPages !== MENOPAUSE_PAGES.length) fail(`expected ${MENOPAUSE_PAGES.length} MedicalCondition pages (Menopausa), found ${conditionPages}`);
 if (areaPages !== 42) fail(`expected 42 area pages (7 areas x 6 locales) with MedicalWebPage, found ${areaPages}`);
 if (profilePages !== ABOUT_PAGES.length) fail(`expected ${ABOUT_PAGES.length} ProfilePage pages, found ${profilePages}`);
 

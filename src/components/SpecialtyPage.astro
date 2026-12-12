@@ -7,6 +7,7 @@ import MevPillarsBand from '../components/MevPillarsBand.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 import { site, booking, credentialLine } from '../data/site';
 import { withTrailingSlash } from '../lib/paths';
+import { careNav, pageFromPath } from '../data/i18n';
 
 interface Props {
   specialty: Specialty;
@@ -16,6 +17,9 @@ const { specialty } = Astro.props;
 const related = getRelatedSpecialties(specialty.slug);
 const showPilaresCard = showsMevPillarsCard(specialty.slug);
 const path = withTrailingSlash(`/${specialty.slug}`);
+// Schema about name: the shortest existing label for this area (title or menu label); ties keep the title.
+const aboutName = [specialty.title, careNav.find((item) => item.page === pageFromPath(path))?.label ?? specialty.title]
+  .reduce((a, b) => (b.length < a.length ? b : a));
 const cluster = [
   { slug: 'menopausa', href: '/menopausa/', label: 'menopausa' },
   { slug: 'emagrecimento', href: '/emagrecimento/', label: 'emagrecimento clínico' },
@@ -32,7 +36,7 @@ import Breadcrumbs from './Breadcrumbs.astro';
   path={path}
   faqItems={specialty.faq}
   includeMedicalWebPage={true}
-  aboutTopic={specialty.title}
+  aboutTopic={aboutName}
 >
   <section class="hero-glow relative overflow-hidden border-b border-line/70">
     <BrandPattern />

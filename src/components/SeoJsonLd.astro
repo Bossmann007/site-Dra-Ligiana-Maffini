@@ -17,7 +17,7 @@ interface Props {
   /** When set, replaces global FAQ schema. Use `null` to omit FAQPage. */
   faqItems?: readonly FaqItem[] | null;
   includeMedicalWebPage?: boolean;
-  /** MedicalWebPage.about MedicalCondition name; must be a name the page renders. Physician.knowsAbout stays global. */
+  /** MedicalWebPage.about name: the area's shortest label the page renders. Physician.knowsAbout stays global. */
   aboutTopic?: string;
   locale?: Locale;
 }
@@ -176,7 +176,7 @@ if (includeMedicalWebPage) {
     isPartOf: { '@id': websiteId },
     author: { '@id': physicianId },
     about: aboutTopic
-      ? [{ '@id': physicianId }, { '@type': 'MedicalCondition', name: aboutTopic }]
+      ? [{ '@id': physicianId }, { '@type': pageFromPath(pagePath) === 'menopause' ? 'MedicalCondition' : 'MedicalEntity', name: aboutTopic }]
       : { '@id': physicianId },
   });
 }
