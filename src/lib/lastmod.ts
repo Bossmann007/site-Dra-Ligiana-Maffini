@@ -14,7 +14,12 @@ const ptSources: Partial<Record<PageId, string[]>> = {
   pillars: ['src/pages/pilares/index.astro'],
   privacy: ['src/pages/privacidade.astro'],
 };
-const careSources = ['src/pages/[slug].astro', 'src/data/specialties.ts', 'src/data/evidence.ts'];
+const careSources = [
+  'src/pages/[slug].astro',
+  'src/components/SpecialtyPage.astro',
+  'src/data/specialties.ts',
+  'src/data/evidence.ts',
+];
 
 export function sourcesFor(url: string): string[] {
   const path = new URL(url).pathname;

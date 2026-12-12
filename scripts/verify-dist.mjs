@@ -727,12 +727,21 @@ if (avifPriorityPages.size !== EXPECTED_PRIORITY_PAGES) {
 // CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
+  const where = file.slice(root.length);
+  if (/<[a-z][^>]*\son[a-z]+\s*=/i.test(html)) fail(`inline event handler (on*=) blocked by CSP: ${where}`);
+  if (/(?:href|src)\s*=\s*["']?\s*javascript:/i.test(html)) fail(`javascript: URL blocked by CSP: ${where}`);
   for (const [, attrs] of html.matchAll(/<script\b([^>]*)>/gi)) {
-    if (/(?:^|\s)src\s*=/i.test(attrs)) continue;
+    const src = attrs.match(/(?:^|\s)src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if (src) {
+      const url = src[1] ?? src[2] ?? src[3] ?? '';
+      const sameOrigin = url.startsWith('/') && !url.startsWith('//');
+      if (!sameOrigin && !url.startsWith(`${INSIGHTS_HOST}/`)) fail(`third-party <script src="${url}"> not in CSP script-src: ${where}`);
+      continue;
+    }
     const type = attrs.match(/(?:^|\s)type\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
     const value = (type?.[1] ?? type?.[2] ?? type?.[3] ?? '').trim().toLowerCase();
     if (value !== 'application/ld+json') {
-      fail(`inline executable <script${attrs}> blocked by CSP: ${file.slice(root.length)}`);
+      fail(`inline executable <script${attrs}> blocked by CSP: ${where}`);
     }
   }
 }
