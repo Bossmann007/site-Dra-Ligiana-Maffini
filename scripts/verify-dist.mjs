@@ -633,22 +633,43 @@ for (const file of pages) {
   }
 }
 
-// Turbo budget: WARN only until the Lighthouse baseline (spec PR 2b makes it fail).
-const warnings = [];
+// Turbo budget (spec PR 2b): any breach fails the check.
 const sizeOf = (dir, ext) => (existsSync(dir) ? readdirSync(dir) : [])
   .filter((n) => n.endsWith(ext)).reduce((sum, n) => sum + statSync(join(dir, n)).size, 0);
 const cssBytes = sizeOf(astroDir, '.css');
-if (cssBytes > 52000) warnings.push(`CSS total ${cssBytes} B > 52000 B`);
-const fontBytes = sizeOf(join(root, 'fonts'), '.woff2');
-if (fontBytes > 145000) warnings.push(`fonts total ${fontBytes} B > 145000 B`);
+if (cssBytes > 52000) fail(`budget: CSS total ${cssBytes} B > 52000 B`);
+const fontDir = join(root, 'fonts');
+const fontFiles = (existsSync(fontDir) ? readdirSync(fontDir) : []).filter((n) => n.endsWith('.woff2'));
+const fontBytes = sizeOf(fontDir, '.woff2');
+if (fontFiles.length > 3) fail(`budget: ${fontFiles.length} font files > 3`);
+if (fontBytes > 60000) fail(`budget: fonts total ${fontBytes} B > 60000 B`);
+// Home, about and approach carry a priority photo in each of the 6 locales; fewer means a hero lost it.
+const EXPECTED_PRIORITY_PAGES = 18;
+const avifPriorityPages = new Set();
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const relative = file.slice(root.length);
-  if (Buffer.byteLength(html) > 70000) warnings.push(`HTML ${Buffer.byteLength(html)} B > 70000 B: ${relative}`);
+  if (Buffer.byteLength(html) > 70000) fail(`budget: HTML ${Buffer.byteLength(html)} B > 70000 B: ${relative}`);
+  const fontPreloads = (html.match(/<link\b[^>]*as="font"/g) || []).length;
+  if (fontPreloads > 2) fail(`budget: ${fontPreloads} font preloads > 2: ${relative}`);
   const priority = (html.match(/<img\b[^>]*fetchpriority="high"/g) || []).length;
-  if (priority > 1) warnings.push(`${priority} priority images > 1: ${relative}`);
+  if (priority > 1) fail(`budget: ${priority} priority images > 1: ${relative}`);
+  if (!priority) continue;
+  // The priority photo must ship an AVIF source whose 768w (mobile) file stays <= 40 kB.
+  const picture = (html.match(/<picture\b[^>]*>[\s\S]*?<\/picture>/g) || []).find((p) => /fetchpriority="high"/.test(p));
+  const avif = picture?.match(/<source\b[^>]*srcset="([^"]+)"[^>]*type="image\/avif"/)?.[1];
+  const mobile = avif?.split(',').map((c) => c.trim().split(/\s+/)).find(([, w]) => w === '768w')?.[0];
+  if (!mobile) { fail(`budget: priority image without a 768w AVIF source: ${relative}`); continue; }
+  const lcpBytes = existsSync(join(root, mobile)) ? statSync(join(root, mobile)).size : Infinity;
+  if (lcpBytes > 40000) fail(`budget: priority AVIF 768w ${lcpBytes} B > 40000 B: ${relative} (${mobile})`);
+  avifPriorityPages.add(relative);
 }
-for (const w of warnings) console.warn('verify-dist WARN (budget):', w);
+for (const relative of ['index.html', 'sobre/index.html']) {
+  if (!avifPriorityPages.has(relative)) fail(`budget: ${relative} needs exactly 1 priority image with a 768w AVIF source`);
+}
+if (avifPriorityPages.size !== EXPECTED_PRIORITY_PAGES) {
+  fail(`budget: ${avifPriorityPages.size} pages with an AVIF priority image, expected ${EXPECTED_PRIORITY_PAGES}`);
+}
 
 // CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
 for (const file of pages) {
