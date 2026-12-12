@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandPattern from '../components/BrandPattern.astro';
 import MevPillarsBand from '../components/MevPillarsBand.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
-import { site } from '../data/site';
+import { site, booking, credentialLine } from '../data/site';
 import { withTrailingSlash } from '../lib/paths';
 
 interface Props {
@@ -39,8 +39,8 @@ import EvidenceBlock from './EvidenceBlock.astro';
       <p class="eyebrow" data-hero-eyebrow>{specialty.title}</p>
       <h1 class="heading-display mt-3 max-w-3xl text-balance" data-hero-title>{specialty.h1}</h1>
       <p class="prose-site mt-6 max-w-2xl text-lg leading-relaxed" data-hero-subtitle>{specialty.lead}</p>
-      <p class="mt-4 text-sm text-ink-soft">
-        {site.fullName} · {site.crm} · {site.rqe} · {site.address.neighborhood}, {site.address.city}
+      <p class="mt-4 text-sm text-ink-soft" data-credentials="hero">
+        {credentialLine} · {site.address.neighborhood}, {site.address.city}
         <a href="/sobre/" class="ml-2 font-medium text-gold-deep underline">Formação e trajetória</a>
       </p>
     </div>
@@ -135,7 +135,7 @@ import EvidenceBlock from './EvidenceBlock.astro';
       <p class="prose-site mx-auto mt-4 max-w-lg">
         Presencial no Cristo Rei ou teleconsulta quando indicado. WhatsApp {site.phone} · {site.crm}
       </p>
-      <a href={site.whatsapp} class="btn-primary mt-8" target="_blank" rel="noopener noreferrer" data-magnetic>
+      <a href={booking.url} class="btn-primary mt-8" target="_blank" rel="noopener noreferrer" data-magnetic>
         Falar no WhatsApp
       </a>
     </div>

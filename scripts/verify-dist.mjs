@@ -215,6 +215,7 @@ const pages = existsSync(root) ? walkHtml(root) : [];
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const m = html.match(/rel="canonical" href="([^"]+)"/);
+  if (!m && file === join(root, '404.html')) continue;
   if (!m) {
     fail(`no canonical in ${file}`);
     continue;
@@ -443,6 +444,87 @@ if (existsSync(privacy)) {
 for (const file of pages) {
   if (readFileSync(file, 'utf8').includes('<iframe')) fail(`map iframe must load on click, not in static HTML: ${file.slice(root.length)}`);
 }
+
+// PR 1a: facts and risk. All parse the built HTML, not the source.
+const BOOKING_URL = `https://wa.me/5541995104424?text=${encodeURIComponent('Olá! Vim pelo site e gostaria de agendar uma consulta.')}`;
+const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const textOf = (s) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+function* jsonLdNodes(value) {
+  if (Array.isArray(value)) for (const v of value) yield* jsonLdNodes(v);
+  else if (value && typeof value === 'object') {
+    yield value;
+    for (const v of Object.values(value)) yield* jsonLdNodes(v);
+  }
+}
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const relative = file.slice(root.length);
+  for (const [, raw] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    let data;
+    try { data = JSON.parse(raw); } catch { fail(`invalid JSON-LD: ${relative}`); continue; }
+    for (const node of jsonLdNodes(data)) {
+      const types = [node['@type']].flat();
+      if (types.some((t) => t === 'AggregateRating' || t === 'Review') || 'aggregateRating' in node || 'review' in node) {
+        fail(`JSON-LD must not carry AggregateRating or Review (D6): ${relative}`);
+      }
+    }
+  }
+  if (/item(prop|type)=["'][^"']*\b(review|aggregateRating)\b/i.test(html)) {
+    fail(`microdata must not carry AggregateRating or Review (D6): ${relative}`);
+  }
+  for (const marker of ['R.M.L.', 'massa magra', 'Depoimento']) {
+    if (html.includes(marker)) fail(`testimonial rendered (D5), found "${marker}": ${relative}`);
+  }
+  for (const [, body] of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
+    if (body.includes('?text=') || body.includes('encodeURIComponent')) {
+      fail(`inline script must not build WhatsApp text at runtime (D3): ${relative}`);
+    }
+  }
+  if (/<html lang="pt-BR"/.test(html)) {
+    const main = html.slice(html.indexOf('<main'));
+    const hero = main.slice(0, main.indexOf('</section>'));
+    const footer = html.slice(html.indexOf('<footer'));
+    for (const [where, chunk] of [['hero', hero], ['footer', footer]]) {
+      const el = chunk.match(new RegExp(`<p[^>]*data-credentials="${where}"[^>]*>([\\s\\S]*?)</p>`));
+      const text = el ? textOf(el[1]) : '';
+      for (const need of ['Médica', 'CRM/PR 17731', 'RQE 37637']) {
+        if (!text.includes(need)) fail(`${where} credentials missing "${need}" (CFM 2.336 art. 4): ${relative}`);
+      }
+    }
+  }
+}
+// D3: every wa.me occurrence (attribute, text or JSON-LD, any quoting) is exactly booking.url.
+for (const file of [...pages, join(root, 'llms.txt')].filter((f) => existsSync(f))) {
+  for (const [found] of decode(readFileSync(file, 'utf8')).matchAll(/[^\s"'<>`=(]*wa\.me[^\s"'<>`\\]*/g)) {
+    if (found !== BOOKING_URL) fail(`wa.me must be exactly the D3 URL: ${file.slice(root.length)} ${found}`);
+  }
+}
+const notFound = existsSync(join(root, '404.html')) ? readFileSync(join(root, '404.html'), 'utf8') : '';
+if (/rel="canonical"|property="og:url"/.test(notFound)) fail('404 must not have canonical or og:url');
+for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
+  if (!name.endsWith('.js')) continue;
+  const script = readFileSync(join(astroDir, name), 'utf8');
+  if (script.includes('?text=') || script.includes('encodeURIComponent')) {
+    fail(`script must not build WhatsApp text at runtime (D3): _astro/${name}`);
+  }
+}
+
+// Turbo budget: WARN only until the Lighthouse baseline (spec PR 2b makes it fail).
+const warnings = [];
+const sizeOf = (dir, ext) => (existsSync(dir) ? readdirSync(dir) : [])
+  .filter((n) => n.endsWith(ext)).reduce((sum, n) => sum + statSync(join(dir, n)).size, 0);
+const cssBytes = sizeOf(astroDir, '.css');
+if (cssBytes > 52000) warnings.push(`CSS total ${cssBytes} B > 52000 B`);
+const fontBytes = sizeOf(join(root, 'fonts'), '.woff2');
+if (fontBytes > 145000) warnings.push(`fonts total ${fontBytes} B > 145000 B`);
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const relative = file.slice(root.length);
+  if (Buffer.byteLength(html) > 70000) warnings.push(`HTML ${Buffer.byteLength(html)} B > 70000 B: ${relative}`);
+  const priority = (html.match(/<img\b[^>]*fetchpriority="high"/g) || []).length;
+  if (priority > 1) warnings.push(`${priority} priority images > 1: ${relative}`);
+}
+for (const w of warnings) console.warn('verify-dist WARN (budget):', w);
 
 // CSP (public/_headers) is script-src 'self': any inline executable script is blocked in production.
 for (const file of pages) {

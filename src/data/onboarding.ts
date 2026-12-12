@@ -15,9 +15,6 @@ type OnboardingCopy = {
   contactTitle: string;
   contactIntro: string;
   preview: string;
-  messageIntro: string;
-  messageAbout: string;
-  messageArea: string;
   editNote: string;
   next: string;
   back: string;
@@ -33,8 +30,7 @@ export const onboardingCopy: Record<Locale, OnboardingCopy> = {
     prepareTitle: 'Antes da consulta', prepareIntro: 'Se você já tiver, estes itens podem ajudar na conversa. Não é obrigatório enviar nada pelo site.',
     prepare: ['Medicamentos e suplementos em uso', 'Exames recentes relacionados à sua dúvida', 'Perguntas que deseja fazer'],
     contactTitle: 'Pronto para conversar?', contactIntro: 'O contato e o agendamento são feitos pelo WhatsApp do consultório.', preview: 'Mensagem sugerida',
-    messageIntro: 'Olá! Gostaria de conversar sobre uma consulta com a Dra. Ligiana.', messageAbout: 'Quero conhecer melhor o atendimento.', messageArea: 'Tenho interesse em',
-    editNote: 'Ao abrir o WhatsApp, o tema escolhido será compartilhado com o serviço. Você pode editar a mensagem antes de enviá-la. O site não guarda suas respostas.',
+    editNote: 'Você pode editar a mensagem antes de enviá-la. O site não guarda suas respostas.',
     next: 'Continuar', back: 'Voltar', close: 'Fechar guia', whatsapp: 'Abrir WhatsApp', start: 'Iniciar guia interativo',
   },
   en: {
@@ -43,8 +39,7 @@ export const onboardingCopy: Record<Locale, OnboardingCopy> = {
     prepareTitle: 'Before the visit', prepareIntro: 'If available, these items may help the conversation. You do not need to send anything through this website.',
     prepare: ['Medicines and supplements you use', 'Recent tests related to your concern', 'Questions you want to ask'],
     contactTitle: 'Ready to talk?', contactIntro: 'Contact and booking are handled through the office WhatsApp.', preview: 'Suggested message',
-    messageIntro: 'Hello! I would like to ask about an appointment with Dr. Ligiana.', messageAbout: 'I would like to learn more about her care.', messageArea: 'I am interested in',
-    editNote: 'Opening WhatsApp shares your selected topic with the service. You can edit the draft before sending. This website does not save your choices.',
+    editNote: 'You can edit the draft before sending. This website does not save your choices.',
     next: 'Continue', back: 'Back', close: 'Close guide', whatsapp: 'Open WhatsApp', start: 'Start the interactive guide',
   },
   de: {
@@ -53,8 +48,7 @@ export const onboardingCopy: Record<Locale, OnboardingCopy> = {
     prepareTitle: 'Vor dem Termin', prepareIntro: 'Falls vorhanden, können diese Dinge das Gespräch erleichtern. Sie müssen über diese Website nichts senden.',
     prepare: ['Ihre Medikamente und Nahrungsergänzungsmittel', 'Aktuelle Untersuchungen zu Ihrem Anliegen', 'Fragen, die Sie stellen möchten'],
     contactTitle: 'Bereit für ein Gespräch?', contactIntro: 'Kontakt und Terminvereinbarung erfolgen über WhatsApp der Praxis.', preview: 'Nachrichtenvorschlag',
-    messageIntro: 'Hallo! Ich möchte mich nach einem Termin bei Ärztin Ligiana erkundigen.', messageAbout: 'Ich möchte mehr über ihre Betreuung erfahren.', messageArea: 'Ich interessiere mich für',
-    editNote: 'Beim Öffnen wird Ihr gewähltes Thema an WhatsApp übermittelt. Sie können den Entwurf vor dem Senden bearbeiten. Diese Website speichert Ihre Auswahl nicht.',
+    editNote: 'Sie können den Entwurf vor dem Senden bearbeiten. Diese Website speichert Ihre Auswahl nicht.',
     next: 'Weiter', back: 'Zurück', close: 'Leitfaden schließen', whatsapp: 'WhatsApp öffnen', start: 'Interaktiven Leitfaden starten',
   },
   it: {
@@ -63,8 +57,7 @@ export const onboardingCopy: Record<Locale, OnboardingCopy> = {
     prepareTitle: 'Prima della visita', prepareIntro: 'Se li hai, questi elementi possono aiutare. Non devi inviare nulla tramite questo sito.',
     prepare: ['Farmaci e integratori che utilizzi', 'Esami recenti pertinenti', 'Domande che vuoi fare'],
     contactTitle: 'Pronto a parlare?', contactIntro: 'Contatti e prenotazioni avvengono tramite il WhatsApp dello studio.', preview: 'Messaggio suggerito',
-    messageIntro: 'Buongiorno! Vorrei chiedere informazioni su una visita con la dott.ssa Ligiana.', messageAbout: 'Vorrei conoscere meglio il suo approccio.', messageArea: 'Mi interessa',
-    editNote: 'Aprendo WhatsApp, il tema scelto viene condiviso con il servizio. Puoi modificare la bozza prima di inviarla. Il sito non salva le tue scelte.',
+    editNote: 'Puoi modificare la bozza prima di inviarla. Il sito non salva le tue scelte.',
     next: 'Continua', back: 'Indietro', close: 'Chiudi la guida', whatsapp: 'Apri WhatsApp', start: 'Avvia la guida interattiva',
   },
   fr: {
@@ -73,8 +66,7 @@ export const onboardingCopy: Record<Locale, OnboardingCopy> = {
     prepareTitle: 'Avant la consultation', prepareIntro: 'Si vous les avez, ces éléments peuvent aider. Vous n’avez rien à envoyer sur ce site.',
     prepare: ['Médicaments et compléments utilisés', 'Examens récents liés à votre question', 'Questions que vous souhaitez poser'],
     contactTitle: 'Prêt à échanger ?', contactIntro: 'Le contact et la prise de rendez-vous passent par le WhatsApp du cabinet.', preview: 'Message suggéré',
-    messageIntro: 'Bonjour ! Je souhaite me renseigner sur une consultation avec la Dre Ligiana.', messageAbout: 'J’aimerais mieux connaître son approche.', messageArea: 'Je m’intéresse à',
-    editNote: 'L’ouverture de WhatsApp transmet le sujet choisi à ce service. Vous pourrez modifier le brouillon avant l’envoi. Ce site ne conserve pas vos choix.',
+    editNote: 'Vous pourrez modifier le brouillon avant l’envoi. Ce site ne conserve pas vos choix.',
     next: 'Continuer', back: 'Retour', close: 'Fermer le guide', whatsapp: 'Ouvrir WhatsApp', start: 'Commencer le guide interactif',
   },
   es: {
@@ -83,8 +75,7 @@ export const onboardingCopy: Record<Locale, OnboardingCopy> = {
     prepareTitle: 'Antes de la consulta', prepareIntro: 'Si los tienes, estos elementos pueden ayudar. No necesitas enviar nada por este sitio.',
     prepare: ['Medicamentos y suplementos que usas', 'Estudios recientes relacionados con tu consulta', 'Preguntas que deseas hacer'],
     contactTitle: '¿Listo para conversar?', contactIntro: 'El contacto y la reserva se hacen por el WhatsApp del consultorio.', preview: 'Mensaje sugerido',
-    messageIntro: '¡Hola! Quisiera consultar sobre una cita con la Dra. Ligiana.', messageAbout: 'Quiero conocer mejor su atención.', messageArea: 'Me interesa',
-    editNote: 'Al abrir WhatsApp, el tema elegido se comparte con ese servicio. Puedes editar el borrador antes de enviarlo. El sitio no guarda tus respuestas.',
+    editNote: 'Puedes editar el borrador antes de enviarlo. El sitio no guarda tus respuestas.',
     next: 'Continuar', back: 'Volver', close: 'Cerrar guía', whatsapp: 'Abrir WhatsApp', start: 'Iniciar la guía interactiva',
   },
 };

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site, languagesNote } from '../data/site';
+import { site, languagesNote, booking, credentialLine } from '../data/site';
 import { carePages, careLabel, onboardingCopy } from '../data/onboarding';
 import { localizedPath, translations, type Locale } from '../data/i18n';
 import { robotsFor } from '../data/indexing';
@@ -18,8 +18,6 @@ const description =
   locale === 'pt-BR'
     ? 'Como funciona a primeira consulta no Cristo Rei, em Curitiba: o que levar e como agendar pelo WhatsApp. Este site não tem formulário.'
     : translations[locale].pages.firstVisit.lead;
-const whatsappHref = `${site.whatsapp}?text=${encodeURIComponent(copy.messageIntro)}`;
-const privacyNote = copy.editNote.split('. ').slice(1).join('. ');
 ---
 
 <BaseLayout
@@ -33,7 +31,7 @@ const privacyNote = copy.editNote.split('. ').slice(1).join('. ');
     <h1 class="heading-display mt-3">{copy.welcome}</h1>
     <p class="prose-site mt-6">{copy.intro}</p>
     <a href="#guia" class="btn-primary mt-6" data-first-visit-open>{copy.start}</a>
-    <p class="mt-4 text-sm text-ink-soft">{site.fullName} · {site.crm} · {site.rqe} · {site.address.neighborhood}, {site.address.city}</p>
+    <p class="mt-4 text-sm text-ink-soft" data-credentials="hero">{locale === 'pt-BR' ? credentialLine : `${site.fullName} · ${site.crm} · ${site.rqe}`} · {site.address.neighborhood}, {site.address.city}</p>
 
     <section class="mt-12">
       <h2 class="heading-section text-2xl">{copy.language}</h2>
@@ -70,9 +68,9 @@ const privacyNote = copy.editNote.split('. ').slice(1).join('. ');
       <p class="prose-site mt-4">{copy.contactIntro}</p>
       <p class="prose-site mt-4">{site.address.full}</p>
       <p class="mt-4 text-sm font-semibold text-ink">{copy.preview}</p>
-      <p class="mt-2 rounded-xl border border-line bg-gold-soft/30 p-4 text-sm leading-relaxed">{copy.messageIntro}</p>
-      <p class="mt-4 text-sm text-ink-soft">{privacyNote}</p>
-      <a href={whatsappHref} class="btn-primary mt-6" target="_blank" rel="noopener noreferrer">{copy.whatsapp}</a>
+      <p class="mt-2 rounded-xl border border-line bg-gold-soft/30 p-4 text-sm leading-relaxed">{booking.message}</p>
+      <p class="mt-4 text-sm text-ink-soft">{copy.editNote}</p>
+      <a href={booking.url} class="btn-primary mt-6" target="_blank" rel="noopener noreferrer">{copy.whatsapp}</a>
     </section>
   </article>
   <FirstVisitDialog locale={locale} />

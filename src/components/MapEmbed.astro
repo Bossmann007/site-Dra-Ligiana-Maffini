@@ -38,7 +38,7 @@ const openHref = `https://www.google.com/maps/search/?api=1&query=${site.mapQuer
       frame.title = box.dataset.title ?? '';
       frame.width = '100%';
       frame.height = '420';
-      frame.referrerPolicy = 'no-referrer-when-downgrade';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.className = 'block w-full border-0';
       placeholder.replaceWith(frame);
       frame.focus();

@@ -13,11 +13,9 @@ if (dialog) {
   const area = query<HTMLSelectElement>(dialog, '[data-first-visit-area]');
   const areaLabel = query<HTMLElement>(dialog, '[data-first-visit-area-label]');
   const error = query<HTMLElement>(dialog, '[data-first-visit-error]');
-  const preview = query<HTMLElement>(dialog, '[data-first-visit-preview]');
   const quick = query<HTMLElement>(dialog, '[data-first-visit-quick]');
   const progress = query<HTMLElement>(dialog, '[data-first-visit-progress]');
   const language = dialog.querySelector<HTMLSelectElement>('[data-first-visit-language]');
-  const whatsapp = query<HTMLAnchorElement>(dialog, '[data-first-visit-whatsapp]');
   let activeStep = 0;
 
   const showStep = (index: number) => {
@@ -41,15 +39,6 @@ if (dialog) {
     });
   });
 
-  const updateMessage = () => {
-    const purpose = selectedPurpose()?.value;
-    const topic = area.selectedOptions[0]?.textContent?.trim() ?? '';
-    const suffix = purpose === 'area' ? `${dialog.dataset.messageArea} ${topic}.` : dialog.dataset.messageAbout;
-    const message = `${dialog.dataset.messageIntro} ${suffix}`;
-    preview.textContent = message;
-    whatsapp.href = `${dialog.dataset.whatsapp}?text=${encodeURIComponent(message)}`;
-  };
-
   const chosenLang = () => language?.selectedOptions[0]?.dataset.lang;
   next.addEventListener('click', () => {
     if (activeStep === 0 && language && chosenLang() !== dialog.dataset.locale) {
@@ -62,7 +51,6 @@ if (dialog) {
       (selectedPurpose()?.value === 'area' ? area : dialog.querySelector<HTMLInputElement>('[data-first-visit-purpose]'))?.focus();
       return;
     }
-    if (activeStep === 2) updateMessage();
     showStep(Math.min(activeStep + 1, steps.length - 1));
   });
   back.addEventListener('click', () => showStep(Math.max(activeStep - 1, 0)));

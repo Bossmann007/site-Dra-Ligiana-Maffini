@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrandPattern from '../../components/BrandPattern.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
 import { specialties, specialtyGridItemClass } from '../../data/specialties';
-import { site } from '../../data/site';
+import { site, credentialLine } from '../../data/site';
 
 const description =
   'Áreas de cuidado da Dra. Ligiana Maffini em Curitiba: medicina de família, prevenção, menopausa, emagrecimento e longevidade.';
@@ -45,7 +45,7 @@ const especialidadesFaq = [
       <h1 class="heading-display mt-3 max-w-3xl" data-hero-title>
         Áreas de cuidado da Dra. Ligiana Maffini em Curitiba
       </h1>
-      <p class="mt-3 text-sm text-ink-soft">{site.crm} · {site.rqe}</p>
+      <p class="mt-3 text-sm text-ink-soft" data-credentials="hero">{credentialLine}</p>
       <p class="prose-site mt-4 max-w-2xl" data-hero-subtitle>
         {site.fullName} · medicina de família, com abordagem em medicina do estilo de vida · consultório no Cristo Rei.
         Páginas de prevenção, saúde da mulher 40+, menopausa, emagrecimento clínico e longevidade.
