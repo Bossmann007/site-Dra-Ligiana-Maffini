@@ -14,6 +14,11 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // CSP in public/_headers is script-src 'self' (no hashes, no 'unsafe-inline').
+      // Never inline processed <script> chunks; keep the default for CSS and images.
+      assetsInlineLimit: (filePath) => (filePath.endsWith('.js') ? false : undefined),
+    },
   },
 
   integrations: [
