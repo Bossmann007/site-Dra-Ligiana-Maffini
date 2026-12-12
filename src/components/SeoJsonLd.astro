@@ -2,7 +2,8 @@
 import { site, bio, availableLanguages } from '../data/site';
 import { physicianKnowsAbout } from '../data/specialties';
 import { withTrailingSlash } from '../lib/paths';
-import { localizedPath, locales, pageFromPath, translations, type Locale } from '../data/i18n';
+import { localizedPath, locales, pageFromPath, type Locale } from '../data/i18n';
+import { breadcrumbTrail } from '../lib/breadcrumb';
 
 type FaqItem = {
   question: string;
@@ -16,7 +17,7 @@ interface Props {
   /** When set, replaces global FAQ schema. Use `null` to omit FAQPage. */
   faqItems?: readonly FaqItem[] | null;
   includeMedicalWebPage?: boolean;
-  /** MedicalWebPage.about topic (tema + Curitiba). Physician.knowsAbout stays global. */
+  /** MedicalWebPage.about MedicalCondition name; must be a name the page renders. Physician.knowsAbout stays global. */
   aboutTopic?: string;
   locale?: Locale;
 }
@@ -26,6 +27,7 @@ const pagePath = withTrailingSlash(path);
 const pageUrl = new URL(pagePath, site.url).href;
 const imageUrl = new URL('/og.jpg', site.url).href;
 const physicianId = `${site.url}/#physician`;
+const personId = `${site.url}/#person`;
 const websiteId = `${site.url}/#website`;
 const orgId = `${site.url}/#organization`;
 
@@ -59,12 +61,12 @@ const areaServed = [
 
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${site.mapQuery}`;
 
-const breadcrumbItems = (() => {
-  const homeName = locale === 'pt-BR' ? 'Início' : translations[locale].nav[0];
-  const items = [{ name: homeName, item: new URL(localizedPath(locale, 'home'), site.url).href }];
-  if (pageFromPath(pagePath) !== 'home') items.push({ name: Astro.props.title, item: pageUrl });
-  return items;
-})();
+const breadcrumbItems = breadcrumbTrail(locale, pagePath, Astro.props.title).map((crumb) => ({
+  name: crumb.name,
+  item: new URL(crumb.path, site.url).href,
+}));
+
+const crmPr = { '@type': 'Organization', name: 'Conselho Regional de Medicina do Paraná', alternateName: 'CRM-PR' };
 
 const graph: Record<string, unknown>[] = [
   {
@@ -111,6 +113,20 @@ const graph: Record<string, unknown>[] = [
     sameAs: site.sameAs,
     worksFor: { '@id': orgId },
     workLocation: { '@id': orgId },
+    employee: { '@id': personId },
+  },
+  {
+    '@type': 'Person',
+    '@id': personId,
+    name: site.fullName,
+    alternateName: site.doctor,
+    jobTitle: site.specialty,
+    url: new URL(localizedPath('pt-BR', 'about'), site.url).href,
+    hasCredential: [
+      { '@type': 'EducationalOccupationalCredential', credentialCategory: 'CRM', name: site.crm, recognizedBy: crmPr },
+      { '@type': 'EducationalOccupationalCredential', credentialCategory: 'RQE', name: site.rqe, recognizedBy: crmPr },
+    ],
+    worksFor: { '@id': physicianId },
   },
   {
     '@type': 'MedicalBusiness',
@@ -160,8 +176,20 @@ if (includeMedicalWebPage) {
     isPartOf: { '@id': websiteId },
     author: { '@id': physicianId },
     about: aboutTopic
-      ? [{ '@id': physicianId }, { '@type': 'Thing', name: aboutTopic }]
+      ? [{ '@id': physicianId }, { '@type': 'MedicalCondition', name: aboutTopic }]
       : { '@id': physicianId },
+  });
+}
+
+if (pageFromPath(pagePath) === 'about') {
+  graph.push({
+    '@type': 'ProfilePage',
+    '@id': `${pageUrl}#webpage`,
+    name: Astro.props.title,
+    url: pageUrl,
+    inLanguage: locale,
+    isPartOf: { '@id': websiteId },
+    mainEntity: { '@id': personId },
   });
 }
 

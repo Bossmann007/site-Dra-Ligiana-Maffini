@@ -57,7 +57,6 @@ export const site = {
     'https://www.instagram.com/draligianamaffini',
     'https://www.instagram.com/clinicadraligianamaffini',
     'https://www.linkedin.com/in/ligiana-maffini',
-    'https://www.doctoralia.com.br/ligiana-maffini/medico-clinico-geral/curitiba',
   ],
 } as const;
 

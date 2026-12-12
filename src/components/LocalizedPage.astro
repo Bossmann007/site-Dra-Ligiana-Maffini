@@ -5,6 +5,7 @@ import Photo from './Photo.astro';
 import MapEmbed from './MapEmbed.astro';
 import FirstVisitDialog from './FirstVisitDialog.astro';
 import BookingSteps from './BookingSteps.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
 import { photos } from '../data/photos';
 import { site, booking } from '../data/site';
 import { localizedPath, translations, type Locale, type PageId } from '../data/i18n';
@@ -30,6 +31,7 @@ const photo = page === 'home' ? photos.hero : page === 'about' ? photos.goldPort
     <BrandPattern />
     <div class:list={['container-site relative grid gap-10 py-16 md:py-24', photo && 'md:grid-cols-[1.05fr_0.95fr] md:items-center']}>
       <div>
+        {isCarePage && <Breadcrumbs locale={locale} path={localizedPath(locale, page)} title={content.title} />}
         <p class="eyebrow">{site.address.neighborhood} · {site.address.city}</p>
         <h1 class="heading-display mt-4 max-w-3xl text-balance">{content.title}</h1>
         <p class="prose-site mt-6 max-w-2xl">{content.lead}</p>
