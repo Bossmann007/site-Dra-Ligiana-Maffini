@@ -341,8 +341,9 @@ if (existsSync(primeira)) {
 
 if (existsSync(home)) {
   const html = readFileSync(home, 'utf8');
-  if (!html.includes('data-first-visit-open')) fail('home missing first-visit trigger');
-  if (!html.includes('Primeira consulta? Veja como funciona')) fail('home missing first-visit trigger label');
+  if (!/<a href="\/primeira-consulta\/"[^>]*>\s*Primeira consulta\? Veja como funciona/.test(html)) {
+    fail('home missing plain "Primeira consulta" link (PR 2a: link, no modal)');
+  }
 }
 
 for (const file of pages) {
@@ -408,8 +409,6 @@ for (const file of pages) {
   if (html.includes('<form')) fail(`unexpected <form> (site must not collect data): ${relative}`);
 }
 
-const homeHtml = existsSync(home) ? readFileSync(home, 'utf8') : '';
-if (homeHtml && !homeHtml.includes('data-auto-open')) fail('home first-visit dialog lost data-auto-open');
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   if (html.includes('data-first-visit-dialog') && !/<dialog[^>]*aria-labelledby=/.test(html)) {
@@ -447,6 +446,7 @@ for (const file of pages) {
 
 // PR 1a: facts and risk. All parse the built HTML, not the source.
 const BOOKING_TEXT = 'Olá! Vim pelo site e gostaria de agendar uma consulta.';
+const BOOKING_URL = `https://wa.me/5541995104424?text=${encodeURIComponent(BOOKING_TEXT)}`;
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const textOf = (s) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 function* jsonLdNodes(value) {
@@ -499,6 +499,36 @@ for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
   const script = readFileSync(join(astroDir, name), 'utf8');
   if (script.includes('?text=') || script.includes('encodeURIComponent')) {
     fail(`layout script must not build WhatsApp text at runtime (D3): _astro/${name}`);
+  }
+}
+
+// PR 2a: booking from any screen. Parses the built HTML and the layout script.
+const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const relative = file.slice(root.length);
+  const header = html.match(/<header\b[^>]*data-site-header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+  const cta = header.match(/<a\b[^>]*data-header-cta[^>]*>([\s\S]*?)<\/a>/);
+  if (!cta) { fail(`header "Agendar" link missing: ${relative}`); continue; }
+  const tag = cta[0].slice(0, cta[0].indexOf('>') + 1);
+  if (decode(attr(tag, 'href') ?? '') !== decode(BOOKING_URL)) fail(`header "Agendar" must link to booking.url: ${relative}`);
+  if (/(^|\s)hidden(\s|$)/.test(attr(tag, 'class') ?? '')) fail(`header "Agendar" hidden at some width: ${relative}`);
+  if (!/(^|\s)min-h-11(\s|$)/.test(attr(tag, 'class') ?? '')) fail(`header "Agendar" tap target below 44px: ${relative}`);
+  if (!(attr(tag, 'aria-label') || textOf(cta[1]).trim())) fail(`header "Agendar" without accessible name: ${relative}`);
+  if (html.includes('data-auto-open')) fail(`first-visit dialog must not auto-open (data-auto-open): ${relative}`);
+}
+for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
+  const script = name.endsWith('.js') ? readFileSync(join(astroDir, name), 'utf8') : '';
+  if (script.includes('data-auto-open') || script.includes('first-visit-seen')) fail(`auto-open call left in _astro/${name}`);
+}
+for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
+  const html = existsSync(join(root, language, 'index.html')) ? readFileSync(join(root, language, 'index.html'), 'utf8') : '';
+  const block = html.match(/<ol\b[^>]*data-booking-steps[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '';
+  const steps = block.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
+  const hrefs = [...block.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
+  if (steps.length !== 3) fail(`booking steps must have 3 steps, found ${steps.length}: ${language || 'pt-BR'}`);
+  if (hrefs.at(-1) !== decode(BOOKING_URL) || !steps.at(-1)?.includes('href=')) {
+    fail(`booking steps must end in booking.url: ${language || 'pt-BR'}`);
   }
 }
 

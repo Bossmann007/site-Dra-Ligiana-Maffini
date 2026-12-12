@@ -8,6 +8,7 @@ import BrandImage from '../components/BrandImage.astro';
 import SpecialtyCardBand from '../components/SpecialtyCardBand.astro';
 import MevPillarsBand from '../components/MevPillarsBand.astro';
 import FirstVisitDialog from '../components/FirstVisitDialog.astro';
+import BookingSteps from '../components/BookingSteps.astro';
 import { site, services, booking, credentialLine } from '../data/site';
 import { photos, homeGallery } from '../data/photos';
 
@@ -35,7 +36,7 @@ const description =
             Agendar pelo WhatsApp
           </a>
           <a href="/abordagem/" class="btn-secondary">Conhecer a abordagem</a>
-          <a href="/primeira-consulta/" class="btn-secondary" data-first-visit-open>Primeira consulta? Veja como funciona</a>
+          <a href="/primeira-consulta/" class="btn-secondary">Primeira consulta? Veja como funciona</a>
         </div>
       </div>
 
@@ -132,20 +133,18 @@ const description =
   </section>
 
   <section class="container-site py-16 md:py-24">
-    <div class="card-soft mx-auto max-w-3xl text-center" data-cta-block>
+    <div class="card-soft mx-auto max-w-5xl text-center" data-cta-block>
       <BrandImage variant="mark" />
       <p class="eyebrow mt-6" data-eyebrow>Próximo passo</p>
       <h2 class="heading-section mx-auto mt-3 max-w-xl" data-section-title>Agende sua consulta com calma e atenção</h2>
       <p class="prose-site mx-auto mt-4 max-w-lg">
         WhatsApp {site.phone} · {site.instagram.personalHandle} · {site.address.neighborhood}, {site.address.city}
       </p>
+      <BookingSteps locale="pt-BR" />
       <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href={booking.url} class="btn-primary" target="_blank" rel="noopener noreferrer">
-          Falar no WhatsApp
-        </a>
         <a href="/contato/" class="btn-secondary">Ver endereço e mapa</a>
       </div>
     </div>
   </section>
-  <FirstVisitDialog locale="pt-BR" autoOpen />
+  <FirstVisitDialog locale="pt-BR" />
 </BaseLayout>

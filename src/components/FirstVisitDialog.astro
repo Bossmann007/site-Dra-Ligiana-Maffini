@@ -3,9 +3,9 @@ import { booking, languagesNote } from '../data/site';
 import { languageNames, localizedPath, translations, type Locale } from '../data/i18n';
 import { carePages, careLabel, onboardingCopy } from '../data/onboarding';
 
-interface Props { locale: Locale; autoOpen?: boolean }
+interface Props { locale: Locale }
 
-const { locale, autoOpen = false } = Astro.props;
+const { locale } = Astro.props;
 const copy = onboardingCopy[locale];
 const consultationLanguages = locale === 'pt-BR' ? languagesNote : translations[locale].ui.consultationLanguages;
 ---
@@ -15,7 +15,6 @@ const consultationLanguages = locale === 'pt-BR' ? languagesNote : translations[
   class="first-visit-dialog rounded-3xl border border-line bg-surface p-0 text-ink shadow-2xl"
   aria-labelledby="first-visit-title"
   data-first-visit-dialog
-  data-auto-open={autoOpen ? '' : undefined}
   data-locale={locale}
 >
   <div class="p-6 sm:p-9">
