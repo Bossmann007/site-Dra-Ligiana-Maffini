@@ -346,6 +346,7 @@ for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
   const html = readFileSync(file, 'utf8');
   if (!html.includes('data-first-visit-dialog')) fail(`onboarding dialog missing: ${language || 'pt-BR'}`);
   if (!html.includes('data-first-visit-whatsapp')) fail(`onboarding WhatsApp link missing: ${language || 'pt-BR'}`);
+  if ((html.match(/data-href="\/[^"]*"/g) ?? []).length !== 8) fail(`onboarding read targets: expected 8 (${language || 'pt-BR'})`);
   if (html.includes('<form')) fail(`onboarding must not collect patient data: ${language || 'pt-BR'}`);
   const layoutScript = html.match(/src="(\/_astro\/BaseLayout[^"]+\.js)"/)?.[1];
   if (!layoutScript) fail(`layout script missing: ${language || 'pt-BR'}`);

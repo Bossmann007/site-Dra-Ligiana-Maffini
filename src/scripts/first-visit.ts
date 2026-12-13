@@ -15,6 +15,8 @@ if (dialog) {
   const error = query<HTMLElement>(dialog, '[data-first-visit-error]');
   const quick = query<HTMLElement>(dialog, '[data-first-visit-quick]');
   const progress = query<HTMLElement>(dialog, '[data-first-visit-progress]');
+  const bar = query<HTMLElement>(dialog, '[data-first-visit-bar]');
+  const read = query<HTMLAnchorElement>(dialog, '[data-first-visit-read]');
   const language = dialog.querySelector<HTMLSelectElement>('[data-first-visit-language]');
   let activeStep = 0;
 
@@ -25,6 +27,17 @@ if (dialog) {
     next.hidden = index === steps.length - 1;
     quick.hidden = index === steps.length - 1;
     progress.textContent = `${String(index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+    bar.style.width = `${((index + 1) / steps.length) * 100}%`;
+    if (index === steps.length - 1) {
+      const purpose = selectedPurpose();
+      const source = purpose?.value === 'area' ? area.selectedOptions[0] : purpose;
+      const href = source?.dataset.href;
+      read.hidden = !href;
+      if (href) {
+        read.href = href;
+        read.textContent = `${read.dataset.more}: ${source?.dataset.label ?? source?.textContent ?? ''}`;
+      }
+    }
     steps[index]?.querySelector<HTMLElement>('[data-step-heading], select')?.focus();
   };
 
