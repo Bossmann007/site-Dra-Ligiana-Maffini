@@ -13,6 +13,7 @@
     "verify": "node scripts/verify-dist.mjs",
     "check": "astro check",
     "check:site": "npm run check && npm run build && npm run verify",
+    "smoke:live": "node scripts/seo-smoke.mjs",
     "deploy": "wrangler deploy",
     "preview:cf": "wrangler dev"
   },

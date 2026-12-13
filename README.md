@@ -42,7 +42,11 @@ A pasta `dist/` é gerada pronta para publicação estática (HTML por rota).
 ```bash
 npm run preview
 npm run check:site   # astro check + build + verify-dist
+npm run smoke:live   # site no ar: sitemap 200, sem noindex, canonical, llms.txt, 404 real, robôs de IA (D8)
+npm run smoke:live -- https://<branch>-sitelili.enzombromanus.workers.dev --save antes.json
 ```
+
+Rode o `smoke:live` antes e depois de cada deploy; `--save` guarda status, robots, canonical e título de cada página para comparar.
 
 ## Publicação
 
