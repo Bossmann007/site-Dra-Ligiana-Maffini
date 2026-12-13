@@ -79,7 +79,10 @@ const choiceCard = 'flex cursor-pointer items-start gap-3 rounded-xl border bord
         <p class="mt-2 rounded-xl border border-line bg-gold-soft/30 p-4 text-sm leading-relaxed">{booking.message}</p>
         <p class="mt-3 text-sm text-ink-soft">{copy.editNote}</p>
         <a href={booking.url} class="btn-primary mt-6" target="_blank" rel="noopener noreferrer" data-first-visit-whatsapp>{copy.whatsapp}</a>
-        <a href="#" class="mt-5 block text-sm font-semibold text-gold-deep underline underline-offset-4" data-first-visit-read data-more={more} hidden></a>
+        <a href="#" class="group mt-6 flex items-center justify-between gap-4 rounded-2xl border border-line p-4 transition-colors hover:border-gold hover:bg-gold-soft/30" data-first-visit-read hidden>
+          <span><span class="eyebrow block">{more}</span><span class="font-display mt-1 block text-xl" data-first-visit-read-label></span></span>
+          <span aria-hidden="true" class="text-xl text-gold-deep transition-transform group-hover:translate-x-1">→</span>
+        </a>
       </section>
     </div>
 

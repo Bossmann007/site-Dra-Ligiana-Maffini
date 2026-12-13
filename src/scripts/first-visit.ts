@@ -17,6 +17,7 @@ if (dialog) {
   const progress = query<HTMLElement>(dialog, '[data-first-visit-progress]');
   const bar = query<HTMLElement>(dialog, '[data-first-visit-bar]');
   const read = query<HTMLAnchorElement>(dialog, '[data-first-visit-read]');
+  const readLabel = query<HTMLElement>(read, '[data-first-visit-read-label]');
   const language = dialog.querySelector<HTMLSelectElement>('[data-first-visit-language]');
   let activeStep = 0;
 
@@ -35,7 +36,7 @@ if (dialog) {
       read.hidden = !href;
       if (href) {
         read.href = href;
-        read.textContent = `${read.dataset.more}: ${source?.dataset.label ?? source?.textContent ?? ''}`;
+        readLabel.textContent = source?.dataset.label ?? source?.textContent ?? '';
       }
     }
     steps[index]?.querySelector<HTMLElement>('[data-step-heading], select')?.focus();
