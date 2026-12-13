@@ -94,7 +94,6 @@ if (dialog) {
   openFromHash();
 }
 
-// First visit: show the welcome banner once per browser. Only a "seen" flag is stored, never answers.
 const banner = document.querySelector<HTMLElement>('[data-first-visit-banner]');
 const seenKey = 'sitelili-first-visit';
 const markSeen = () => {

@@ -513,7 +513,6 @@ for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
   if (script.includes('data-auto-open') || script.includes('first-visit-seen')) fail(`auto-open call left in _astro/${name}`);
 }
 
-// First-visit welcome: a small banner, never a modal; hidden in the HTML, shown once by script.
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const relative = file.slice(root.length);
