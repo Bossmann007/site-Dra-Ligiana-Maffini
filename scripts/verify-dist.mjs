@@ -513,6 +513,28 @@ for (const name of existsSync(astroDir) ? readdirSync(astroDir) : []) {
   const script = name.endsWith('.js') ? readFileSync(join(astroDir, name), 'utf8') : '';
   if (script.includes('data-auto-open') || script.includes('first-visit-seen')) fail(`auto-open call left in _astro/${name}`);
 }
+
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const relative = file.slice(root.length);
+  const isGuide = /data-first-visit-start/.test(html);
+  const tag = html.match(/<aside\b[^>]*data-first-visit-banner[^>]*>/)?.[0];
+  if (file === join(root, '404.html') || isGuide) {
+    if (tag) fail(`first-visit banner must not render here: ${relative}`);
+    continue;
+  }
+  if (!tag) { fail(`first-visit banner missing: ${relative}`); continue; }
+  if (!/\shidden(\s|>|=)/.test(tag)) fail(`first-visit banner must ship hidden (no-JS, crawlers): ${relative}`);
+  if (/<dialog\b[^>]*data-first-visit-banner/.test(html)) fail(`first-visit banner must not be a dialog: ${relative}`);
+  const start = html.match(/<a\b[^>]*data-first-visit-banner-start[^>]*>/)?.[0] ?? '';
+  if (!/href="[^"]*#primeira-consulta"/.test(start)) fail(`first-visit banner start must open the guide on home: ${relative}`);
+}
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const start = html.match(/<a\b[^>]*data-first-visit-start[^>]*>/)?.[0];
+  if (start && !/href="[^"]*#primeira-consulta"/.test(start)) fail(`first-visit page start button must open the guide: ${file.slice(root.length)}`);
+}
+if (!readFileSync(join(root, 'privacidade', 'index.html'), 'utf8').includes('sitelili-first-visit')) fail('privacy page must list the sitelili-first-visit flag');
 for (const language of ['', 'en', 'de', 'it', 'fr', 'es']) {
   const html = existsSync(join(root, language, 'index.html')) ? readFileSync(join(root, language, 'index.html'), 'utf8') : '';
   const block = html.match(/<ol\b[^>]*data-booking-steps[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '';
